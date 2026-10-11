@@ -14,6 +14,7 @@ def main():
 
     pending_order = None
     entry_price = None
+    entry_time = None
     slippage = 0.10
     commission_per_side = 0.05
     print(f"Loaded {len(candles)} candles")
@@ -27,6 +28,7 @@ def main():
         trades = []
         if pending_order == "BUY":
             entry_price = open_price + slippage
+            entry_time = timestamp
             print(f"{timestamp} | BOUGHT at {entry_price:.2f}")
 
         elif pending_order == "EXIT":
@@ -34,13 +36,19 @@ def main():
             gross_profit = exit_price - entry_price
             commission = commission_per_side * 2
             profit = gross_profit - commission
-            trades.append(profit)
-
+            trades.append({
+                "entry_time": entry_time,
+                "exit_time": timestamp,
+                "entry_price": entry_price,
+                "exit_price": exit_price,
+                "net_profit": profit,
+            })
             print(
                 f"{timestamp} | SOLD at {exit_price:.2f}"
                 f" | P/L: {profit:.2f} price points"
             )
             entry_price = None
+            entry_time = None
 
         pending_order = None
 
@@ -83,9 +91,9 @@ def main():
     print(f"Completed trades: {len(trades)}")
 
     if trades:
-        wins = sum(1 for profit in trades if profit > 0)
+        wins = sum(1 for trade in trades if trade["net_profit"] > 0)
         win_rate = wins / len(trades) * 100
-        total_profit = sum(trades)
+        total_profit = sum(trade["net_profit"] for trade in trades)
 
         print(f"Total P/L: {total_profit:.2f} price points")
         print(f"Win rate: {win_rate:.1f}%")
@@ -94,3 +102,12 @@ def main():
 
 if __name__ == "__main__":
     main()
+    print("\nCompleted trade log")
+
+    for trade in trades:
+        print(
+            f"{trade['entry_time']} -> {trade['exit_time']}"
+            f" | Entry: {trade['entry_price']:.2f}"
+            f" | Exit: {trade['exit_price']:.2f}"
+            f" | Net P/L: {trade['net_profit']:.2f} points"
+        )
