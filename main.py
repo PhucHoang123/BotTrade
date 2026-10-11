@@ -23,12 +23,14 @@ def main():
         close = closes[index]
 
         # Execute the previous candle's order at this candle's open.
+        trades = []
         if pending_order == "BUY":
             entry_price = open_price
             print(f"{timestamp} | BOUGHT at {entry_price:.2f}")
 
         elif pending_order == "EXIT":
             profit = open_price - entry_price
+            trades.append(profit)
             print(
                 f"{timestamp} | SOLD at {open_price:.2f}"
                 f" | P/L: {profit:.2f} price points"
@@ -72,7 +74,18 @@ def main():
 
     if entry_price is not None:
         print(f"Position still open, entered at {entry_price:.2f}.")
+        print("\nTrade summary")
+    print(f"Completed trades: {len(trades)}")
 
+    if trades:
+        wins = sum(1 for profit in trades if profit > 0)
+        win_rate = wins / len(trades) * 100
+        total_profit = sum(trades)
+
+        print(f"Total P/L: {total_profit:.2f} price points")
+        print(f"Win rate: {win_rate:.1f}%")
+    else:
+        print("No completed trades to summarize.")
 
 if __name__ == "__main__":
     main()
