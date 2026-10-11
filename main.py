@@ -8,11 +8,70 @@ def main():
     with data_path.open(newline="", encoding="utf-8") as file:
         candles = list(csv.DictReader(file))
 
+    closes = [float(candle["close"]) for candle in candles]
+    window = 3
+    previous_difference = None
+
+    pending_order = None
+    entry_price = None
+
     print(f"Loaded {len(candles)} candles")
 
-    for candle in candles:
-        close = float(candle["close"])
-        print(f"{candle['timestamp']} | Close: {close:.2f}")
+    for index, candle in enumerate(candles):
+        timestamp = candle["timestamp"]
+        open_price = float(candle["open"])
+        close = closes[index]
+
+        # Execute the previous candle's order at this candle's open.
+        if pending_order == "BUY":
+            entry_price = open_price
+            print(f"{timestamp} | BOUGHT at {entry_price:.2f}")
+
+        elif pending_order == "EXIT":
+            profit = open_price - entry_price
+            print(
+                f"{timestamp} | SOLD at {open_price:.2f}"
+                f" | P/L: {profit:.2f} price points"
+            )
+            entry_price = None
+
+        pending_order = None
+
+        if index + 1 < window:
+            print(f"{timestamp} | Close: {close:.2f} | SMA: waiting")
+            continue
+
+        recent_closes = closes[index - window + 1 : index + 1]
+        sma = sum(recent_closes) / window
+
+        print(f"{timestamp} | Close: {close:.2f} | SMA: {sma:.2f}")
+
+        difference = close - sma
+
+        if previous_difference is not None:
+            if (
+                previous_difference <= 0
+                and difference > 0
+                and entry_price is None
+            ):
+                pending_order = "BUY"
+                print("  BUY SIGNAL: buy at next candle's open")
+
+            elif (
+                previous_difference >= 0
+                and difference < 0
+                and entry_price is not None
+            ):
+                pending_order = "EXIT"
+                print("  EXIT SIGNAL: sell at next candle's open")
+
+        previous_difference = difference
+
+    if pending_order is not None:
+        print(f"Unfilled {pending_order} order: no next candle available.")
+
+    if entry_price is not None:
+        print(f"Position still open, entered at {entry_price:.2f}.")
 
 
 if __name__ == "__main__":
