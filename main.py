@@ -18,14 +18,14 @@ def main():
     slippage = 0.10
     commission_per_side = 0.05
     print(f"Loaded {len(candles)} candles")
-
+    trades = []
     for index, candle in enumerate(candles):
         timestamp = candle["timestamp"]
         open_price = float(candle["open"])
         close = closes[index]
 
         # Execute the previous candle's order at this candle's open.
-        trades = []
+
         if pending_order == "BUY":
             entry_price = open_price + slippage
             entry_time = timestamp
@@ -100,8 +100,6 @@ def main():
     else:
         print("No completed trades to summarize.")
 
-if __name__ == "__main__":
-    main()
     print("\nCompleted trade log")
 
     for trade in trades:
@@ -111,3 +109,24 @@ if __name__ == "__main__":
             f" | Exit: {trade['exit_price']:.2f}"
             f" | Net P/L: {trade['net_profit']:.2f} points"
         )
+    if trades:
+        output_dir = Path(__file__).parent / "outputs"
+        output_dir.mkdir(exist_ok=True)
+
+        output_path = output_dir / "trades.csv"
+        fieldnames = [
+            "entry_time",
+            "exit_time",
+            "entry_price",
+            "exit_price",
+            "net_profit",
+        ]
+
+        with output_path.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(trades)
+
+        print(f"\nSaved trade log to {output_path}")
+if __name__ == "__main__":
+    main()
