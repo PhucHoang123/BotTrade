@@ -14,7 +14,8 @@ def main():
 
     pending_order = None
     entry_price = None
-
+    slippage = 0.10
+    commission_per_side = 0.05
     print(f"Loaded {len(candles)} candles")
 
     for index, candle in enumerate(candles):
@@ -25,14 +26,18 @@ def main():
         # Execute the previous candle's order at this candle's open.
         trades = []
         if pending_order == "BUY":
-            entry_price = open_price
+            entry_price = open_price + slippage
             print(f"{timestamp} | BOUGHT at {entry_price:.2f}")
 
         elif pending_order == "EXIT":
-            profit = open_price - entry_price
+            exit_price = open_price - slippage
+            gross_profit = exit_price - entry_price
+            commission = commission_per_side * 2
+            profit = gross_profit - commission
             trades.append(profit)
+
             print(
-                f"{timestamp} | SOLD at {open_price:.2f}"
+                f"{timestamp} | SOLD at {exit_price:.2f}"
                 f" | P/L: {profit:.2f} price points"
             )
             entry_price = None
