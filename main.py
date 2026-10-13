@@ -51,6 +51,9 @@ def save_trades(trades, output_path):
 
 
 def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
+    if type(window) is not int or window < 1:
+        raise ValueError("window must be a positive integer")
+
     closes = [float(candle["close"]) for candle in candles]
     previous_difference = None
 

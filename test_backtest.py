@@ -61,5 +61,13 @@ class BacktestTests(unittest.TestCase):
         trades = run_backtest([])
 
         self.assertEqual(trades, [])
+        
+    def test_invalid_window_is_rejected(self):
+        for window in [0, -1, 2.5, "3", True]:
+            with self.subTest(window=window):
+                with self.assertRaisesRegex(
+                    ValueError, "window must be a positive integer"
+                ):
+                    run_backtest([], window=window)
 if __name__ == "__main__":
     unittest.main()
