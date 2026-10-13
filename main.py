@@ -1,9 +1,11 @@
 import csv
 from pathlib import Path
 
+
 def load_candles(data_path):
     with data_path.open(newline="", encoding="utf-8") as file:
         return list(csv.DictReader(file))
+
 
 def print_summary(trades):
     print("\nTrade summary")
@@ -20,6 +22,7 @@ def print_summary(trades):
     print(f"Total P/L: {total_profit:.2f} price points")
     print(f"Win rate: {win_rate:.1f}%")
 
+
 def save_trades(trades, output_path):
     fieldnames = [
         "entry_time",
@@ -34,6 +37,7 @@ def save_trades(trades, output_path):
     with output_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fieldnames)
         writer.writeheader()
+
         for trade in trades:
             writer.writerow({
                 "entry_time": trade["entry_time"],
@@ -45,29 +49,24 @@ def save_trades(trades, output_path):
 
     print(f"\nSaved trade log to {output_path}")
 
-def main():
-    data_path = Path(__file__).parent / "data" / "sample_prices.csv"
 
-    candles = load_candles(data_path)
-
+def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
     closes = [float(candle["close"]) for candle in candles]
-    window = 3
     previous_difference = None
 
     pending_order = None
     entry_price = None
     entry_time = None
-    slippage = 0.10
-    commission_per_side = 0.05
-    print(f"Loaded {len(candles)} candles")
     trades = []
+
+    print(f"Loaded {len(candles)} candles")
+
     for index, candle in enumerate(candles):
         timestamp = candle["timestamp"]
         open_price = float(candle["open"])
         close = closes[index]
 
         # Execute the previous candle's order at this candle's open.
-
         if pending_order == "BUY":
             entry_price = open_price + slippage
             entry_time = timestamp
@@ -78,6 +77,7 @@ def main():
             gross_profit = exit_price - entry_price
             commission = commission_per_side * 2
             profit = gross_profit - commission
+
             trades.append({
                 "entry_time": entry_time,
                 "exit_time": timestamp,
@@ -85,10 +85,12 @@ def main():
                 "exit_price": exit_price,
                 "net_profit": profit,
             })
+
             print(
                 f"{timestamp} | SOLD at {exit_price:.2f}"
                 f" | P/L: {profit:.2f} price points"
             )
+
             entry_price = None
             entry_time = None
 
@@ -129,6 +131,17 @@ def main():
 
     if entry_price is not None:
         print(f"Position still open, entered at {entry_price:.2f}.")
+
+    return trades
+
+
+def main():
+    base_path = Path(__file__).parent
+    data_path = base_path / "data" / "sample_prices.csv"
+
+    candles = load_candles(data_path)
+    trades = run_backtest(candles)
+
     print_summary(trades)
 
     print("\nCompleted trade log")
@@ -140,7 +153,10 @@ def main():
             f" | Exit: {trade['exit_price']:.2f}"
             f" | Net P/L: {trade['net_profit']:.2f} points"
         )
-    output_path = Path(__file__).parent / "outputs" / "trades.csv"
+
+    output_path = base_path / "outputs" / "trades.csv"
     save_trades(trades, output_path)
+
+
 if __name__ == "__main__":
     main()
