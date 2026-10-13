@@ -1,12 +1,54 @@
 import csv
 from pathlib import Path
 
+def load_candles(data_path):
+    with data_path.open(newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
+
+def print_summary(trades):
+    print("\nTrade summary")
+    print(f"Completed trades: {len(trades)}")
+
+    if not trades:
+        print("No completed trades to summarize.")
+        return
+
+    wins = sum(1 for trade in trades if trade["net_profit"] > 0)
+    win_rate = wins / len(trades) * 100
+    total_profit = sum(trade["net_profit"] for trade in trades)
+
+    print(f"Total P/L: {total_profit:.2f} price points")
+    print(f"Win rate: {win_rate:.1f}%")
+
+def save_trades(trades, output_path):
+    fieldnames = [
+        "entry_time",
+        "exit_time",
+        "entry_price",
+        "exit_price",
+        "net_profit",
+    ]
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with output_path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        for trade in trades:
+            writer.writerow({
+                "entry_time": trade["entry_time"],
+                "exit_time": trade["exit_time"],
+                "entry_price": f"{trade['entry_price']:.2f}",
+                "exit_price": f"{trade['exit_price']:.2f}",
+                "net_profit": f"{trade['net_profit']:.2f}",
+            })
+
+    print(f"\nSaved trade log to {output_path}")
 
 def main():
     data_path = Path(__file__).parent / "data" / "sample_prices.csv"
 
-    with data_path.open(newline="", encoding="utf-8") as file:
-        candles = list(csv.DictReader(file))
+    candles = load_candles(data_path)
 
     closes = [float(candle["close"]) for candle in candles]
     window = 3
@@ -87,18 +129,7 @@ def main():
 
     if entry_price is not None:
         print(f"Position still open, entered at {entry_price:.2f}.")
-        print("\nTrade summary")
-    print(f"Completed trades: {len(trades)}")
-
-    if trades:
-        wins = sum(1 for trade in trades if trade["net_profit"] > 0)
-        win_rate = wins / len(trades) * 100
-        total_profit = sum(trade["net_profit"] for trade in trades)
-
-        print(f"Total P/L: {total_profit:.2f} price points")
-        print(f"Win rate: {win_rate:.1f}%")
-    else:
-        print("No completed trades to summarize.")
+    print_summary(trades)
 
     print("\nCompleted trade log")
 
@@ -109,24 +140,7 @@ def main():
             f" | Exit: {trade['exit_price']:.2f}"
             f" | Net P/L: {trade['net_profit']:.2f} points"
         )
-    if trades:
-        output_dir = Path(__file__).parent / "outputs"
-        output_dir.mkdir(exist_ok=True)
-
-        output_path = output_dir / "trades.csv"
-        fieldnames = [
-            "entry_time",
-            "exit_time",
-            "entry_price",
-            "exit_price",
-            "net_profit",
-        ]
-
-        with output_path.open("w", newline="", encoding="utf-8") as file:
-            writer = csv.DictWriter(file, fieldnames=fieldnames)
-            writer.writeheader()
-            writer.writerows(trades)
-
-        print(f"\nSaved trade log to {output_path}")
+    output_path = Path(__file__).parent / "outputs" / "trades.csv"
+    save_trades(trades, output_path)
 if __name__ == "__main__":
     main()
