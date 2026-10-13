@@ -1,3 +1,4 @@
+import argparse
 import csv
 from pathlib import Path
 
@@ -7,20 +8,40 @@ def load_candles(data_path):
         return list(csv.DictReader(file))
 
 
-def print_summary(trades):
+def print_summary(result):
+    trades = result["trades"]
+
     print("\nTrade summary")
     print(f"Completed trades: {len(trades)}")
 
-    if not trades:
+    if trades:
+        wins = sum(1 for trade in trades if trade["net_profit"] > 0)
+        win_rate = wins / len(trades) * 100
+        total_profit = sum(trade["net_profit"] for trade in trades)
+
+        print(f"Total realized P/L: {total_profit:.2f} price points")
+        print(f"Win rate: {win_rate:.1f}%")
+    else:
         print("No completed trades to summarize.")
-        return
 
-    wins = sum(1 for trade in trades if trade["net_profit"] > 0)
-    win_rate = wins / len(trades) * 100
-    total_profit = sum(trade["net_profit"] for trade in trades)
+    position = result["open_position"]
 
-    print(f"Total P/L: {total_profit:.2f} price points")
-    print(f"Win rate: {win_rate:.1f}%")
+    if position is not None:
+        print(
+            f"Open position: entered at {position['entry_price']:.2f}"
+            f" on {position['entry_time']}"
+        )
+        print(
+            f"Unrealized P/L at last close: "
+            f"{position['unrealized_profit']:.2f} price points"
+            " (before commissions and exit costs)"
+        )
+
+    if result["pending_order"] is not None:
+        print(
+            f"Unfilled {result['pending_order']} order:"
+            " no next candle available."
+        )
 
 
 def save_trades(trades, output_path):
@@ -139,23 +160,44 @@ def run_backtest(
 
         previous_difference = difference
 
-    if pending_order is not None:
-        log(f"Unfilled {pending_order} order: no next candle available.")
+    open_position = None
 
     if entry_price is not None:
-        log(f"Position still open, entered at {entry_price:.2f}.")
+        open_position = {
+            "entry_time": entry_time,
+            "entry_price": entry_price,
+            "last_close": closes[-1],
+            "unrealized_profit": closes[-1] - entry_price,
+        }
 
-    return trades
+    return {
+        "trades": trades,
+        "open_position": open_position,
+        "pending_order": pending_order,
+    }
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Run the SMA backtest.")
+    parser.add_argument(
+        "--window",
+        type=int,
+        default=3,
+        help="Number of candles used for the SMA (default: 3)",
+    )
+    args = parser.parse_args()
+
+    if args.window < 1:
+        parser.error("--window must be a positive integer")
+
     base_path = Path(__file__).parent
     data_path = base_path / "data" / "sample_prices.csv"
 
     candles = load_candles(data_path)
-    trades = run_backtest(candles, verbose=True)
+    result = run_backtest(candles, window=args.window, verbose=True)
+    trades = result["trades"]
 
-    print_summary(trades)
+    print_summary(result)
 
     print("\nCompleted trade log")
 

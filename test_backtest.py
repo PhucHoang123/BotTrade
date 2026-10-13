@@ -3,27 +3,30 @@ import unittest
 from main import run_backtest
 
 
+def sample_candles():
+    # Invented prices, independent of the CSV file.
+    opens = [100, 102, 103, 101, 99, 102, 104, 99, 100, 104, 106, 105]
+    closes = [102, 103, 101, 99, 101, 104, 100, 100, 103, 106, 103, 104]
+
+    return [
+        {
+            "timestamp": f"candle-{index}",
+            "open": open_price,
+            "close": close_price,
+        }
+        for index, (open_price, close_price) in enumerate(zip(opens, closes))
+    ]
+
+
 class BacktestTests(unittest.TestCase):
     def test_preserves_both_trades_and_applies_costs(self):
-        # Invented candles keep this test independent of the CSV.
-        opens = [100, 102, 103, 101, 99, 102, 104, 99, 100, 104, 106, 105]
-        closes = [102, 103, 101, 99, 101, 104, 100, 100, 103, 106, 103, 104]
-
-        candles = [
-            {
-                "timestamp": f"candle-{index}",
-                "open": open_price,
-                "close": close_price,
-            }
-            for index, (open_price, close_price) in enumerate(zip(opens, closes))
-        ]
-
-        trades = run_backtest(
-            candles,
+        result = run_backtest(
+            sample_candles(),
             window=3,
             slippage=0.10,
             commission_per_side=0.05,
         )
+        trades = result["trades"]
 
         self.assertEqual(len(trades), 2)
 
@@ -41,9 +44,11 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(second["exit_price"], 104.90)
         self.assertAlmostEqual(second["net_profit"], 0.70)
 
-    def test_final_candle_signal_has_no_completed_trade(self):
-        closes = [102, 103, 101, 99, 101]
+        self.assertIsNone(result["open_position"])
+        self.assertIsNone(result["pending_order"])
 
+    def test_final_candle_signal_stays_pending(self):
+        closes = [102, 103, 101, 99, 101]
         candles = [
             {
                 "timestamp": f"candle-{index}",
@@ -53,14 +58,18 @@ class BacktestTests(unittest.TestCase):
             for index, close in enumerate(closes)
         ]
 
-        trades = run_backtest(candles)
+        result = run_backtest(candles)
 
-        self.assertEqual(trades, [])
+        self.assertEqual(result["trades"], [])
+        self.assertIsNone(result["open_position"])
+        self.assertEqual(result["pending_order"], "BUY")
 
-    def test_empty_data_returns_no_trades(self):
-        trades = run_backtest([])
+    def test_empty_data_returns_empty_result(self):
+        result = run_backtest([])
 
-        self.assertEqual(trades, [])
+        self.assertEqual(result["trades"], [])
+        self.assertIsNone(result["open_position"])
+        self.assertIsNone(result["pending_order"])
 
     def test_invalid_window_is_rejected(self):
         for window in [0, -1, 2.5, "3", True]:
@@ -70,6 +79,20 @@ class BacktestTests(unittest.TestCase):
                     "window must be a positive integer",
                 ):
                     run_backtest([], window=window)
+
+    def test_reports_open_position_without_closing_it(self):
+        result = run_backtest(sample_candles(), window=5)
+
+        self.assertEqual(len(result["trades"]), 1)
+        self.assertAlmostEqual(result["trades"][0]["net_profit"], -5.30)
+
+        position = result["open_position"]
+        self.assertIsNotNone(position)
+        self.assertEqual(position["entry_time"], "candle-9")
+        self.assertAlmostEqual(position["entry_price"], 104.10)
+        self.assertAlmostEqual(position["last_close"], 104.00)
+        self.assertAlmostEqual(position["unrealized_profit"], -0.10)
+        self.assertIsNone(result["pending_order"])
 
 
 if __name__ == "__main__":
