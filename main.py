@@ -50,9 +50,19 @@ def save_trades(trades, output_path):
     print(f"\nSaved trade log to {output_path}")
 
 
-def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
+def run_backtest(
+    candles,
+    window=3,
+    slippage=0.10,
+    commission_per_side=0.05,
+    verbose=False,
+):
     if type(window) is not int or window < 1:
         raise ValueError("window must be a positive integer")
+
+    def log(message):
+        if verbose:
+            print(message)
 
     closes = [float(candle["close"]) for candle in candles]
     previous_difference = None
@@ -62,7 +72,7 @@ def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
     entry_time = None
     trades = []
 
-    print(f"Loaded {len(candles)} candles")
+    log(f"Loaded {len(candles)} candles")
 
     for index, candle in enumerate(candles):
         timestamp = candle["timestamp"]
@@ -73,7 +83,7 @@ def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
         if pending_order == "BUY":
             entry_price = open_price + slippage
             entry_time = timestamp
-            print(f"{timestamp} | BOUGHT at {entry_price:.2f}")
+            log(f"{timestamp} | BOUGHT at {entry_price:.2f}")
 
         elif pending_order == "EXIT":
             exit_price = open_price - slippage
@@ -89,7 +99,7 @@ def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
                 "net_profit": profit,
             })
 
-            print(
+            log(
                 f"{timestamp} | SOLD at {exit_price:.2f}"
                 f" | P/L: {profit:.2f} price points"
             )
@@ -100,13 +110,13 @@ def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
         pending_order = None
 
         if index + 1 < window:
-            print(f"{timestamp} | Close: {close:.2f} | SMA: waiting")
+            log(f"{timestamp} | Close: {close:.2f} | SMA: waiting")
             continue
 
         recent_closes = closes[index - window + 1 : index + 1]
         sma = sum(recent_closes) / window
 
-        print(f"{timestamp} | Close: {close:.2f} | SMA: {sma:.2f}")
+        log(f"{timestamp} | Close: {close:.2f} | SMA: {sma:.2f}")
 
         difference = close - sma
 
@@ -117,7 +127,7 @@ def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
                 and entry_price is None
             ):
                 pending_order = "BUY"
-                print("  BUY SIGNAL: buy at next candle's open")
+                log("  BUY SIGNAL: buy at next candle's open")
 
             elif (
                 previous_difference >= 0
@@ -125,15 +135,15 @@ def run_backtest(candles, window=3, slippage=0.10, commission_per_side=0.05):
                 and entry_price is not None
             ):
                 pending_order = "EXIT"
-                print("  EXIT SIGNAL: sell at next candle's open")
+                log("  EXIT SIGNAL: sell at next candle's open")
 
         previous_difference = difference
 
     if pending_order is not None:
-        print(f"Unfilled {pending_order} order: no next candle available.")
+        log(f"Unfilled {pending_order} order: no next candle available.")
 
     if entry_price is not None:
-        print(f"Position still open, entered at {entry_price:.2f}.")
+        log(f"Position still open, entered at {entry_price:.2f}.")
 
     return trades
 
@@ -143,7 +153,7 @@ def main():
     data_path = base_path / "data" / "sample_prices.csv"
 
     candles = load_candles(data_path)
-    trades = run_backtest(candles)
+    trades = run_backtest(candles, verbose=True)
 
     print_summary(trades)
 

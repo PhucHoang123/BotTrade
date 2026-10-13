@@ -5,7 +5,7 @@ from main import run_backtest
 
 class BacktestTests(unittest.TestCase):
     def test_preserves_both_trades_and_applies_costs(self):
-        # Independent, invented candles keep this test separate from the CSV.
+        # Invented candles keep this test independent of the CSV.
         opens = [100, 102, 103, 101, 99, 102, 104, 99, 100, 104, 106, 105]
         closes = [102, 103, 101, 99, 101, 104, 100, 100, 103, 106, 103, 104]
 
@@ -41,7 +41,7 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(second["exit_price"], 104.90)
         self.assertAlmostEqual(second["net_profit"], 0.70)
 
-    def test_final_candle_signal_does_not_execute(self):
+    def test_final_candle_signal_has_no_completed_trade(self):
         closes = [102, 103, 101, 99, 101]
 
         candles = [
@@ -61,13 +61,16 @@ class BacktestTests(unittest.TestCase):
         trades = run_backtest([])
 
         self.assertEqual(trades, [])
-        
+
     def test_invalid_window_is_rejected(self):
         for window in [0, -1, 2.5, "3", True]:
             with self.subTest(window=window):
                 with self.assertRaisesRegex(
-                    ValueError, "window must be a positive integer"
+                    ValueError,
+                    "window must be a positive integer",
                 ):
                     run_backtest([], window=window)
+
+
 if __name__ == "__main__":
     unittest.main()
