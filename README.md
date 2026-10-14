@@ -28,3 +28,15 @@ Reports now include risk.csv and a risk section in HTML/JSON. The audit starts w
 Timestamps mean candle OPEN time. Naive timestamps are assumed America/New_York. Offset-aware timestamps are converted to that timezone (Windows may require `python -m pip install tzdata`). Sessions change at 18:00 local time. The last available close of a previous session proxies EOD, so missing or incomplete sessions reduce accuracy. High-before-low is a conservative marked-drawdown assumption, not a reconstructed tick path. Exited positions are not exposed to the remainder of the exit candle.
 
 This is an audit, not forced liquidation: the strategy continues after breach and subsequent results are hypothetical. Session flattening, optional DLL, payouts, and actual liquidation fills still need implementation. The threshold displayed at the end is the threshold active during the final observed session; the final incomplete session is not treated as an EOD update.
+
+## Databento historical import
+
+Install with `.\.venv\Scripts\python.exe -m pip install databento==0.87.0`. Set DATABENTO_API_KEY privately in the terminal environment; never commit keys. Run `.\.venv\Scripts\python.exe download_data.py` for an estimate only. Add `--download --max-cost 1` to request candles if the estimate is acceptable. Default request: MGCZ6, 2026-10-05 through 2026-10-06 exclusive, UTC, one-minute bars. Symbol/date availability must be confirmed by the provider response. Estimate limits are local checks, not provider billing guarantees; configure account spending limits too.
+
+CSV plus source metadata are saved under data/databento/. Downloads refuse existing filenames. Timestamps are UTC bar-open times; missing minutes are not filled. Run reports with `report.py --data data/databento/MGCZ6_2026-10-05_2026-10-06_1m.csv --data-label "Databento MGCZ6 one-minute candles"`. This does not fix the outstanding session-flattening and breach-stop limitations in the backtester.
+
+## Account-aware execution
+
+report.py now uses account_backtest.py, while main.py preserves the earlier learning engine. The account engine checks the active loss threshold at the open, after fills/fees, and at the long position's candle low. On breach it exits conservatively at the observed price minus slippage, charges the exit commission and stops permanently. No later trades contribute results. This is an OHLC liquidation assumption, not an actual broker fill or threshold-price guarantee.
+
+New York local cutoff is 16:45, reopening at 18:00; timezone-aware input converts using America/New_York, naive input assumes that zone. Positions close on the first observed cutoff bar open. Use complete one-minute data: missing cutoff bars may delay flattening, and crossing a session boundary with an open position is rejected. Weekends are blocked. Holiday early closes, DLL and payout rules are not implemented. Strategy indicators reset after the blocked period/session boundary. EOD trailing uses the prior session cash balance, capped at $25,100, and threshold touches stop the simulation.

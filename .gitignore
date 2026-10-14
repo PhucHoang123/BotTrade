@@ -10,3 +10,4 @@ __pycache__/
 
 # Generated backtest results
 outputs/
+data/databento/

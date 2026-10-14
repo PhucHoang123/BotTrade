@@ -7,7 +7,7 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 from main import load_candles, run_backtest
-from risk import audit_risk
+from account_backtest import run_account_backtest
 
 
 def build_report(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
@@ -28,7 +28,7 @@ def build_report(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
         if not l <= min(o, c) <= max(o, c) <= h:
             raise ValueError('Invalid candle high/low range')
     # Run with zero point commission; apply explicit dollar fees below.
-    result = run_backtest(candles, window=window, slippage=slippage, commission_per_side=0)
+    result = run_account_backtest(candles, window=window, quantity=quantity, commission=commission, slippage=slippage)
     trades = []
     balance = peak = 25000.0
     drawdown = 0.0
@@ -53,7 +53,7 @@ def build_report(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
         'settings': {'symbol': 'MGC', 'window': window, 'quantity': quantity,
                      'dollars_per_point': 10, 'commission_per_side_dollars': commission,
                      'slippage_points_per_side': slippage},
-        'risk': audit_risk(candles, trades, position, quantity, commission),
+        'risk': result['risk'],
         'trades': trades, 'equity': equity, 'daily_realized': daily,
         'realized_net': balance - 25000, 'closed_trade_balance': balance,
         'closed_trade_max_drawdown': drawdown,
@@ -66,8 +66,8 @@ def build_report(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
             'Drawdown chart samples completed trades only, not intrabar or full marked equity.',
             'Risk audit uses candle-open timestamps, New York sessions starting 18:00; naive times assumed New York. Last observed session close proxies EOD; incomplete sessions may be inaccurate.',
             'Risk audit checks long-position lows, fills and fees. High-before-low assumes conservative drawdown; exact intrabar order and breach time are unknown.',
-            'Risk audit flags first breach but does not halt strategy or simulate liquidation. All subsequent strategy results are hypothetical.',
-            'Session flattening, DLL and payout enforcement remain unimplemented. This is not full Lucid compliance.',
+            'Simulation halts on first breach. Candle-low liquidation uses the low minus slippage, a conservative estimate; actual intrabar fills and timing are unknown.',
+            'Positions close at the first observed bar open at/after 16:45 New York time; entries resume at 18:00. Holidays and early closes, DLL and payouts remain unimplemented. Require one-minute data around cutoff; missing cutoff bars can cause late exits.',
             'Commission is a user-supplied assumption, not a verified broker fee.',
             'Daily realized results group by CSV exit date; not exchange session dates.',
             'Open-position mark excludes future exit commission and slippage.',
@@ -79,7 +79,7 @@ def save_report(report, folder):
     folder.mkdir(parents=True, exist_ok=False)
     (folder / 'result.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     for filename, rows, fields in (
-        ('trades.csv', report['trades'], ['entry_time','exit_time','entry_price','exit_price','gross_dollars','commission_dollars','net_dollars']),
+        ('trades.csv', report['trades'], ['entry_time','exit_time','entry_price','exit_price','exit_reason','gross_dollars','commission_dollars','net_dollars']),
         ('equity.csv', report['equity'], ['timestamp','balance']),
         ('risk.csv', report['risk']['timeline'], ['timestamp','equity','worst_observed_equity','loss_threshold','remaining_allowance']),
         ('daily.csv', [{'date': k, 'net_dollars': v} for k,v in report['daily_realized'].items()], ['date','net_dollars']),
@@ -131,4 +131,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 

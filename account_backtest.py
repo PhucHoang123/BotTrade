@@ -1,0 +1,116 @@
+﻿"""Long-only SMA simulation with dollar risk and New York session guards."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from risk import session_key
+
+
+def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
+    if type(window) is not int or window < 1:
+        raise ValueError('window must be a positive integer')
+    cash = peak = highest_eod = 25000.0
+    threshold = 24000.0
+    entry = None
+    pending = previous = None
+    trades, timeline, closes = [], [], []
+    breach = None
+    maximum_drawdown = 0.0
+    current_session = None
+    last_local = None
+
+    def finish(price, timestamp, reason):
+        nonlocal cash, entry
+        gross_points = price-entry['entry_price']
+        cash += gross_points*10*quantity-commission*quantity
+        trades.append(dict(entry, exit_time=timestamp, exit_price=price,
+                           net_profit=gross_points, exit_reason=reason))
+        entry = None
+
+    for row in candles:
+        timestamp=row['timestamp']
+        local=datetime.fromisoformat(timestamp.replace('Z','+00:00'))
+        if local.tzinfo is not None:
+            local=local.astimezone(ZoneInfo('America/New_York'))
+        minute=local.hour*60+local.minute
+        session=session_key(timestamp)
+        if current_session is not None and session != current_session:
+            if entry is not None:
+                raise ValueError('Missing session-cutoff candles while holding a position; use complete one-minute sessions')
+            highest_eod=max(highest_eod,cash)
+            threshold=max(threshold,min(25100,highest_eod-1000))
+            pending=previous=None
+            closes=[]
+        if entry is not None and last_local is not None and local.date()!=last_local.date() and minute < 18*60:
+            # Midnight within an overnight futures session is allowed.
+            pass
+        current_session=session
+        last_local=local
+        o,h,l,c=(float(row[k]) for k in ('open','high','low','close'))
+        observations=[]
+        def observe(value):
+            nonlocal peak, maximum_drawdown
+            observations.append(value)
+            peak=max(peak,value)
+            maximum_drawdown=max(maximum_drawdown,peak-value)
+
+        def check(price, phase):
+            nonlocal breach, pending
+            value=cash if entry is None else cash+(price-entry['entry_price'])*10*quantity
+            observe(value)
+            if value <= threshold:
+                breach=dict(timestamp=timestamp,phase=phase,equity=value,threshold=threshold)
+                if entry is not None:
+                    finish(price-slippage,timestamp,'loss_limit')
+                    observe(cash)
+                pending=None
+                return True
+            return False
+
+        stopped=check(o,'open')
+        blocked=16*60+45 <= minute < 18*60 or local.weekday()==5 or (local.weekday()==6 and minute<18*60) or (local.weekday()==4 and minute>=16*60+45)
+        if not stopped and blocked:
+            if entry is not None:
+                finish(o-slippage,timestamp,'session_cutoff')
+            pending=previous=None
+            closes=[]
+            stopped=check(o,'session_exit')
+        elif not stopped:
+            if pending=='EXIT' and entry is not None:
+                finish(o-slippage,timestamp,'signal')
+            elif pending=='BUY' and entry is None:
+                entry=dict(entry_time=timestamp,entry_price=o+slippage)
+                cash-=commission*quantity
+            pending=None
+            stopped=check(o,'fill_after_fee')
+            if not stopped and entry is not None:
+                observe(cash+(h-entry['entry_price'])*10*quantity)
+                # Conservative liquidation at the observed low, not an invented threshold fill.
+                stopped=check(l,'candle_low')
+            if not stopped:
+                check_close=check(c,'close')
+                stopped=check_close
+            if not stopped:
+                closes.append(c)
+                if len(closes)>=window:
+                    difference=c-sum(closes[-window:])/window
+                    if previous is not None:
+                        if previous<=0 and difference>0 and entry is None:
+                            pending='BUY'
+                        elif previous>=0 and difference<0 and entry is not None:
+                            pending='EXIT'
+                    previous=difference
+        value=cash if entry is None else cash+(c-entry['entry_price'])*10*quantity
+        if stopped:
+            value=cash
+        observe(value)
+        timeline.append(dict(timestamp=timestamp,equity=value,worst_observed_equity=min(observations),loss_threshold=threshold,remaining_allowance=value-threshold))
+        if stopped:
+            break
+    position=None
+    if entry is not None:
+        last_close=float(candles[len(timeline)-1]['close'])
+        position=dict(entry,last_close=last_close,unrealized_profit=last_close-entry['entry_price'])
+    risk=dict(timeline=timeline,breach=breach,loss_threshold=threshold,
+              remaining_allowance=(timeline[-1]['equity'] if timeline else cash)-threshold,
+              max_marked_drawdown=maximum_drawdown,final_marked_equity=timeline[-1]['equity'] if timeline else cash,
+              status='BREACHED — simulation stopped' if breach else 'No breach detected under stated candle assumptions')
+    return dict(trades=trades,open_position=position,pending_order=pending,risk=risk)
