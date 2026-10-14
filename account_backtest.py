@@ -6,27 +6,23 @@ from risk import session_key
 from strategies import create_strategy
 
 
-def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage=0.1, strategy="sma"):
+def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage=0.1, strategy="sma", bar_minutes=1, risk_policy=None):
     if type(window) is not int or window < 1:
         raise ValueError('window must be a positive integer')
-    if type(quantity) is not int or not 1 <= quantity <= 20:
-        raise ValueError('quantity must be an integer from 1 to 20')
-    if any(not math.isfinite(v) or v < 0 for v in (commission, slippage)):
-        raise ValueError('Costs must be finite and nonnegative')
-    previous = None
-    for row in candles:
-        stamp = datetime.fromisoformat(row['timestamp'].replace('Z', '+00:00'))
-        if previous is not None and (stamp.tzinfo is None) != (previous.tzinfo is None):
-            raise ValueError('Use consistently timezone-aware or naive timestamps')
-        if previous is not None and stamp <= previous:
-            raise ValueError('Timestamps must be strictly increasing')
-        previous = stamp
-        for key in ('open', 'high', 'low', 'close'):
-            if not math.isfinite(float(row[key])) or float(row[key]) <= 0:
-                raise ValueError('Prices must be finite and positive')
-        o, h, l, c = (float(row[k]) for k in ('open', 'high', 'low', 'close'))
-        if not l <= min(o, c) <= max(o, c) <= h:
-            raise ValueError('Invalid candle high/low range')
+    if type(bar_minutes) is not int or bar_minutes < 1:
+        raise ValueError('bar_minutes must be a positive integer')
+    validate_inputs(candles, quantity, commission, slippage)
+    if strategy in ('ict','ict_protected') and bar_minutes != 1:
+        raise ValueError('ICT requires one-minute candles')
+    if strategy in ('ict','ict_protected'):
+        from ict_backtest import run_ict_backtest
+        if strategy == 'ict_protected':
+            from position_risk import RiskPolicy
+            return run_ict_backtest(candles, quantity, commission, slippage,
+                                    unlimited_entries=True,risk_policy=risk_policy or RiskPolicy())
+        return run_ict_backtest(candles, quantity, commission, slippage)
+    if risk_policy is not None:
+        raise ValueError('RiskPolicy is supported only by ict_protected')
     signal_strategy = create_strategy(strategy, window)
     cash = peak = highest_eod = 25000.0
     threshold = 24000.0
@@ -37,6 +33,7 @@ def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage
     maximum_drawdown = 0.0
     current_session = None
     last_local = None
+    previous_contract = None
 
     def finish(price, timestamp, reason):
         nonlocal cash, entry
@@ -68,6 +65,15 @@ def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage
                 # A close-time order cannot survive an unobserved cutoff.
                 pending = None
                 signal_strategy.reset()
+        contract = row.get('instrument_id')
+        if last_local is not None and (
+            local.timestamp() - last_local.timestamp() != 60 * bar_minutes or contract != previous_contract
+        ):
+            if entry is not None:
+                raise ValueError('Missing minute or contract change while exposed; cannot infer fills')
+            pending = None
+            signal_strategy.reset()
+        previous_contract = contract
         current_session=session
         last_local=local
         o,h,l,c=(float(row[k]) for k in ('open','high','low','close'))
@@ -132,3 +138,24 @@ def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage
               max_marked_drawdown=maximum_drawdown,final_marked_equity=timeline[-1]['equity'] if timeline else cash,
               status='BREACHED — simulation stopped' if breach else 'No breach detected under stated candle assumptions')
     return dict(trades=trades,open_position=position,pending_order=pending,risk=risk)
+
+
+def validate_inputs(candles, quantity, commission, slippage):
+    if type(quantity) is not int or not 1 <= quantity <= 20:
+        raise ValueError('quantity must be an integer from 1 to 20')
+    if any(not math.isfinite(v) or v < 0 for v in (commission, slippage)):
+        raise ValueError('Costs must be finite and nonnegative')
+    previous = None
+    for row in candles:
+        stamp = datetime.fromisoformat(row['timestamp'].replace('Z', '+00:00'))
+        if previous is not None and (stamp.tzinfo is None) != (previous.tzinfo is None):
+            raise ValueError('Use consistently timezone-aware or naive timestamps')
+        if previous is not None and stamp <= previous:
+            raise ValueError('Timestamps must be strictly increasing')
+        previous = stamp
+        for key in ('open', 'high', 'low', 'close'):
+            if not math.isfinite(float(row[key])) or float(row[key]) <= 0:
+                raise ValueError('Prices must be finite and positive')
+        o, h, l, c = (float(row[k]) for k in ('open', 'high', 'low', 'close'))
+        if not l <= min(o, c) <= max(o, c) <= h:
+            raise ValueError('Invalid candle high/low range')

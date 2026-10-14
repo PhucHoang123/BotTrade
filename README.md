@@ -94,3 +94,67 @@ CSV and source metadata go under data/databento/. Existing filenames are refused
 Timestamps are UTC bar opens; missing minutes are not filled. Multiple expirations
 require an explicit contract-roll policy. Cached data, generated reports, virtual
 environments, bytecode and local secrets are ignored by Git. Never commit keys.
+
+
+## ICT-inspired research v1
+
+See ICT_STRATEGY.md for exact mechanical rules and modeling assumptions.
+
+```powershell
+.\.venv\Scripts\python.exe report.py --strategy ict --data data/databento/MGCZ6_2026-10-05_2026-10-06_1m.csv --data-label "One-day debugging run"
+.\.venv\Scripts\python.exe estimate_history.py --start 2021-10-14 --end 2026-10-14
+```
+
+estimate_history.py makes metadata-only availability/cost requests, never a candle
+download. A privately configured DATABENTO_API_KEY is required. Review the real
+estimate and authorize payment before any separate download work. The old
+single-expiration downloader does not implement multi-year continuous importing.
+The ICT model uses ict_backtest.py; the existing SMA execution path is preserved.
+
+## Five-year cached-data audit
+
+Five-year MGC.v.0 candles are cached in data/databento/MGC_v_0_20211014_20261014/candles.csv with UTC bar-open timestamps and instrument IDs. Run `python audit_history.py --fetch-quality` in the project virtual environment. This scans CSV structure, OHLCV, chronological ordering, minute alignment, rolls, and London/NY window gaps. Optional API use is metadata only: dataset quality conditions are saved, not candle data. Provider flags apply to the entire GLBX dataset and do not prove individual MGC bars are wrong. No dates are silently deleted or filled. An exchange calendar/no-trade audit remains necessary.
+
+Both ICT and SMA now cancel pending signals and reset history across missing minutes or changed contract IDs when flat. Both reject discontinuities while exposed instead of inventing fills. A five-year run can therefore halt with an actionable data error; do not bypass it by forward filling prices. Account simulations stop permanently on breach and do not measure subsequent years unless explicitly designed as separate research trials.
+
+
+## Coverage-qualified ICT history research
+
+```powershell
+.\.venv\Scripts\python.exe -B research_ict_history.py --output outputs/ict-history-research
+```
+
+Use a new output folder for each run. The runner audits cached CSV structure,
+attempts the unfiltered strict account run, and lists all excluded trading windows.
+Its separate research curve requires complete 20-minute warmup, window and exit
+bar coverage with a single contract ID, and explicitly disables account stopping.
+The account simulation uses the same eligible subset and stops on breach. This
+retrospective coverage filter can bias results and is not a live trading rule.
+Outputs include HTML, summary JSON, trades, annual/monthly/session/direction tables,
+coverage.csv and excluded_windows.csv. No data API requests are made.
+
+
+## Protected ICT with dynamic sizing
+
+```powershell
+.\.venv\Scripts\python.exe -B report.py --strategy ict_protected --data PATH --equity-risk-percent 0.25 --allowance-risk-percent 5 --daily-loss 100 --account-buffer 200 --max-contracts 20
+.\.venv\Scripts\python.exe -B compare_ict_risk.py --output outputs/ict-protected-comparison
+```
+
+ict_protected allows unlimited fresh setups while flat, with one position at a time.
+It sizes integer MGC contracts using the smaller of 0.25% current equity, 5% remaining
+loss allowance, remaining daily budget, and room above the account safety buffer.
+Planned stop loss includes both commissions and assumed slippage. Skip when one
+contract cannot fit; never force a minimum position. Position cap is 20.
+
+The $100 bot daily stop resets at the next futures session (18:00 New York), while
+the protective account stop with $200 remaining allowance permanently disables
+trading. These are bot policies, not verified Lucid DLL rules. Stops can overshoot
+on gaps or execution failure; this is not a never-blow guarantee. Daily and buffer
+stops use modeled liquidation equity including assumed exit costs.
+
+The comparison uses the same retrospective complete-window subset as earlier
+research. It applies account risk limits to both models and does not reset accounts.
+Actual trade sizes, planned risk, skipped entries, protective events and last trade
+are exported. Survival may mean no affordable entries remain, not profitability.
+The original ict strategy remains available with one contract and one entry/window.

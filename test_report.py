@@ -8,7 +8,7 @@ from main import load_candles
 class ReportTests(unittest.TestCase):
     def test_dollar_conversion_and_costs(self):
         candles = load_candles(Path(__file__).parent/'data'/'sample_prices.csv')
-        result = build_report(candles)
+        result = build_report(candles, bar_minutes=5)
         self.assertEqual(len(result['trades']), 2)
         self.assertAlmostEqual(result['realized_net'], -28)
         self.assertAlmostEqual(result['closed_trade_max_drawdown'], 34)
