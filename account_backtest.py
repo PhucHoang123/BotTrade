@@ -1,17 +1,38 @@
 ﻿"""Long-only SMA simulation with dollar risk and New York session guards."""
+import math
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from risk import session_key
+from strategies import create_strategy
 
 
-def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
+def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage=0.1, strategy="sma"):
     if type(window) is not int or window < 1:
         raise ValueError('window must be a positive integer')
+    if type(quantity) is not int or not 1 <= quantity <= 20:
+        raise ValueError('quantity must be an integer from 1 to 20')
+    if any(not math.isfinite(v) or v < 0 for v in (commission, slippage)):
+        raise ValueError('Costs must be finite and nonnegative')
+    previous = None
+    for row in candles:
+        stamp = datetime.fromisoformat(row['timestamp'].replace('Z', '+00:00'))
+        if previous is not None and (stamp.tzinfo is None) != (previous.tzinfo is None):
+            raise ValueError('Use consistently timezone-aware or naive timestamps')
+        if previous is not None and stamp <= previous:
+            raise ValueError('Timestamps must be strictly increasing')
+        previous = stamp
+        for key in ('open', 'high', 'low', 'close'):
+            if not math.isfinite(float(row[key])) or float(row[key]) <= 0:
+                raise ValueError('Prices must be finite and positive')
+        o, h, l, c = (float(row[k]) for k in ('open', 'high', 'low', 'close'))
+        if not l <= min(o, c) <= max(o, c) <= h:
+            raise ValueError('Invalid candle high/low range')
+    signal_strategy = create_strategy(strategy, window)
     cash = peak = highest_eod = 25000.0
     threshold = 24000.0
     entry = None
-    pending = previous = None
-    trades, timeline, closes = [], [], []
+    pending = None
+    trades, timeline = [], []
     breach = None
     maximum_drawdown = 0.0
     current_session = None
@@ -37,11 +58,16 @@ def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage
                 raise ValueError('Missing session-cutoff candles while holding a position; use complete one-minute sessions')
             highest_eod=max(highest_eod,cash)
             threshold=max(threshold,min(25100,highest_eod-1000))
-            pending=previous=None
-            closes=[]
-        if entry is not None and last_local is not None and local.date()!=last_local.date() and minute < 18*60:
-            # Midnight within an overnight futures session is allowed.
-            pass
+            pending=None
+            signal_strategy.reset()
+        if last_local is not None:
+            cutoff = last_local.replace(hour=16, minute=45, second=0, microsecond=0)
+            if last_local < cutoff < local:
+                if entry is not None:
+                    raise ValueError('Missing session-cutoff candle while holding a position')
+                # A close-time order cannot survive an unobserved cutoff.
+                pending = None
+                signal_strategy.reset()
         current_session=session
         last_local=local
         o,h,l,c=(float(row[k]) for k in ('open','high','low','close'))
@@ -70,8 +96,8 @@ def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage
         if not stopped and blocked:
             if entry is not None:
                 finish(o-slippage,timestamp,'session_cutoff')
-            pending=previous=None
-            closes=[]
+            pending=None
+            signal_strategy.reset()
             stopped=check(o,'session_exit')
         elif not stopped:
             if pending=='EXIT' and entry is not None:
@@ -89,15 +115,7 @@ def run_account_backtest(candles, window=3, quantity=1, commission=1.0, slippage
                 check_close=check(c,'close')
                 stopped=check_close
             if not stopped:
-                closes.append(c)
-                if len(closes)>=window:
-                    difference=c-sum(closes[-window:])/window
-                    if previous is not None:
-                        if previous<=0 and difference>0 and entry is None:
-                            pending='BUY'
-                        elif previous>=0 and difference<0 and entry is not None:
-                            pending='EXIT'
-                    previous=difference
+                pending=signal_strategy.on_close(row, entry is not None)
         value=cash if entry is None else cash+(c-entry['entry_price'])*10*quantity
         if stopped:
             value=cash

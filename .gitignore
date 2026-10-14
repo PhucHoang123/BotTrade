@@ -3,10 +3,12 @@
 
 # Python cache files
 __pycache__/
-*.pyc
+*.py[cod]
 
 # Local secrets
 .env
+.env.*
+!.env.example
 
 # Generated backtest results
 outputs/

@@ -3,32 +3,15 @@ import argparse
 import csv
 import html
 import json
-import math
 from datetime import datetime, timezone
 from pathlib import Path
-from main import load_candles, run_backtest
+from main import load_candles
 from account_backtest import run_account_backtest
+from strategies import STRATEGIES
 
 
-def build_report(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
-    if type(quantity) is not int or not 1 <= quantity <= 20:
-        raise ValueError('quantity must be an integer from 1 to 20')
-    if any(not math.isfinite(v) or v < 0 for v in (commission, slippage)):
-        raise ValueError('Costs must be finite and nonnegative')
-    previous = None
-    for row in candles:
-        stamp = datetime.fromisoformat(row['timestamp'].replace('Z', '+00:00'))
-        if previous is not None and stamp <= previous:
-            raise ValueError('Timestamps must be strictly increasing')
-        previous = stamp
-        for key in ('open', 'high', 'low', 'close'):
-            if not math.isfinite(float(row[key])) or float(row[key]) <= 0:
-                raise ValueError('Prices must be finite and positive')
-        o, h, l, c = (float(row[k]) for k in ('open', 'high', 'low', 'close'))
-        if not l <= min(o, c) <= max(o, c) <= h:
-            raise ValueError('Invalid candle high/low range')
-    # Run with zero point commission; apply explicit dollar fees below.
-    result = run_account_backtest(candles, window=window, quantity=quantity, commission=commission, slippage=slippage)
+def build_report(candles, window=3, quantity=1, commission=1.0, slippage=0.1, strategy="sma"):
+    result = run_account_backtest(candles, window=window, quantity=quantity, commission=commission, slippage=slippage, strategy=strategy)
     trades = []
     balance = peak = 25000.0
     drawdown = 0.0
@@ -50,7 +33,7 @@ def build_report(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
     unrealized = 0.0 if position is None else position['unrealized_profit'] * 10 * quantity
     open_entry_fee = 0.0 if position is None else commission * quantity
     return {
-        'settings': {'symbol': 'MGC', 'window': window, 'quantity': quantity,
+        'settings': {'strategy': strategy, 'symbol': 'MGC', 'window': window, 'quantity': quantity,
                      'dollars_per_point': 10, 'commission_per_side_dollars': commission,
                      'slippage_points_per_side': slippage},
         'risk': result['risk'],
@@ -67,7 +50,7 @@ def build_report(candles, window=3, quantity=1, commission=1.0, slippage=0.1):
             'Risk audit uses candle-open timestamps, New York sessions starting 18:00; naive times assumed New York. Last observed session close proxies EOD; incomplete sessions may be inaccurate.',
             'Risk audit checks long-position lows, fills and fees. High-before-low assumes conservative drawdown; exact intrabar order and breach time are unknown.',
             'Simulation halts on first breach. Candle-low liquidation uses the low minus slippage, a conservative estimate; actual intrabar fills and timing are unknown.',
-            'Positions close at the first observed bar open at/after 16:45 New York time; entries resume at 18:00. Holidays and early closes, DLL and payouts remain unimplemented. Require one-minute data around cutoff; missing cutoff bars can cause late exits.',
+            'Positions close at the first observed bar open at/after 16:45 New York time; entries resume at 18:00. Holidays and early closes, DLL and payouts remain unimplemented. Require one-minute data around cutoff; missing cutoff bars while exposed are rejected.',
             'Commission is a user-supplied assumption, not a verified broker fee.',
             'Daily realized results group by CSV exit date; not exchange session dates.',
             'Open-position mark excludes future exit commission and slippage.',
@@ -111,6 +94,7 @@ def main():
     base = Path(__file__).parent
     p = argparse.ArgumentParser(description='Generate a saved MGC SMA research report')
     p.add_argument('--data', type=Path, default=base/'data'/'sample_prices.csv')
+    p.add_argument('--strategy', choices=sorted(STRATEGIES), default='sma')
     p.add_argument('--window', type=int, default=3)
     p.add_argument('--quantity', type=int, default=1)
     p.add_argument('--commission', type=float, default=1.0, help='Assumed USD per contract per side')
@@ -118,7 +102,7 @@ def main():
     p.add_argument('--data-label', default='Unverified input; bundled sample_prices.csv is invented')
     args = p.parse_args()
     try:
-        report = build_report(load_candles(args.data), args.window, args.quantity, args.commission, args.slippage)
+        report = build_report(load_candles(args.data), args.window, args.quantity, args.commission, args.slippage, strategy=args.strategy)
     except (ValueError, KeyError, OSError) as exc:
         p.error(str(exc))
     report['data_file'] = str(args.data.resolve())
@@ -131,5 +115,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-
