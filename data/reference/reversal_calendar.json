@@ -1,0 +1,1131 @@
+{
+  "status": "COMPLETE_VERIFIED_FOR_CACHED_REQUEST",
+  "csv_sha256": "c74bd5637399814240484a0377e0b6a640aa6a0481ae468fdbbc1d3e94b24030",
+  "request_start": "2021-10-14T00:00:00Z",
+  "request_end_exclusive": "2026-10-14T00:00:00Z",
+  "retrieved_on": "2026-10-14",
+  "rows": 117,
+  "event_counts": {
+    "CPI": 58,
+    "NFP": 59
+  },
+  "source_archives": [
+    "https://www.bls.gov/bls/news-release/cpi.htm",
+    "https://www.bls.gov/bls/news-release/empsit.htm"
+  ],
+  "method": "Every listed archived monthly publication within the request was opened and its embargo header independently verified. Dates/times are official actual publication embargo dates, not first-Friday approximations. Archive link labels determine releaseperiod; some Employment December page titles use M13.",
+  "timestamp_convention": "UTC timestamps converted from official08:30ET using America/New_York IANA DST. Earliest scheduled publication time, not measured dissemination or feed latency.",
+  "completeness_check": {
+    "CPI": "Report periods2021-10..2026-08, except unpublished2025-10;58 actual releases.2021-09 releaseOct13 is before request;2026-09 releaseOct14 is outside exclusive end.",
+    "NFP": "Report periods2021-10..2026-09, except unpublished2025-10;59 actual releases.2021-09 releaseOct8 is before request."
+  },
+  "nonpublications": [
+    {
+      "event": "CPI",
+      "releaseperiod": "2025-10",
+      "status": "NOT_PUBLISHED",
+      "reason": "2025 lapse in federal government appropriations",
+      "sourceURL": "https://www.bls.gov/bls/news-release/cpi.htm"
+    },
+    {
+      "event": "NFP",
+      "releaseperiod": "2025-10",
+      "status": "NOT_PUBLISHED",
+      "reason": "2025 lapse in federal government appropriations",
+      "sourceURL": "https://www.bls.gov/bls/news-release/empsit.htm"
+    }
+  ],
+  "postponement_examples": [
+    {
+      "timestamp": "2025-10-24T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_10242025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, October 24, 2025 USDL-25-1502",
+      "event_id": "CPI_2025-10-24"
+    },
+    {
+      "timestamp": "2025-11-20T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_11202025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, November 20, 2025",
+      "event_id": "NFP_2025-11-20"
+    },
+    {
+      "timestamp": "2025-12-16T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_12162025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, December 16, 2025",
+      "event_id": "NFP_2025-12-16"
+    },
+    {
+      "timestamp": "2025-12-18T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_12182025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, December 18, 2025 USDL-25-1584",
+      "event_id": "CPI_2025-12-18"
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2021-11-05T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2021-10",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_11052021.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, November 5, 2021",
+      "event_id": "NFP_2021-11-05"
+    },
+    {
+      "timestamp": "2021-11-10T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2021-10",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_11102021.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) November 10, 2021 USDL-21-1973",
+      "event_id": "CPI_2021-11-10"
+    },
+    {
+      "timestamp": "2021-12-03T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2021-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_12032021.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, December 3, 2021",
+      "event_id": "NFP_2021-12-03"
+    },
+    {
+      "timestamp": "2021-12-10T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2021-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_12102021.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) December 10, 2021 USDL-21-2101",
+      "event_id": "CPI_2021-12-10"
+    },
+    {
+      "timestamp": "2022-01-07T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2021-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_01072022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, January 7, 2022",
+      "event_id": "NFP_2022-01-07"
+    },
+    {
+      "timestamp": "2022-01-12T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2021-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_01122022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) January 12, 2022 USDL-22-0018",
+      "event_id": "CPI_2022-01-12"
+    },
+    {
+      "timestamp": "2022-02-04T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_02042022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, February 4, 2022",
+      "event_id": "NFP_2022-02-04"
+    },
+    {
+      "timestamp": "2022-02-10T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_02102022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) February 10, 2022 USDL-22-0191",
+      "event_id": "CPI_2022-02-10"
+    },
+    {
+      "timestamp": "2022-03-04T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_03042022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, March 4, 2022",
+      "event_id": "NFP_2022-03-04"
+    },
+    {
+      "timestamp": "2022-03-10T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_03102022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) March 10, 2022 USDL-22-0415",
+      "event_id": "CPI_2022-03-10"
+    },
+    {
+      "timestamp": "2022-04-01T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_04012022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, April 1, 2022",
+      "event_id": "NFP_2022-04-01"
+    },
+    {
+      "timestamp": "2022-04-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_04122022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) April 12, 2022 USDL-22-0619",
+      "event_id": "CPI_2022-04-12"
+    },
+    {
+      "timestamp": "2022-05-06T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_05062022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, May 6, 2022",
+      "event_id": "NFP_2022-05-06"
+    },
+    {
+      "timestamp": "2022-05-11T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_05112022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) May 11, 2022 USDL-22-0835",
+      "event_id": "CPI_2022-05-11"
+    },
+    {
+      "timestamp": "2022-06-03T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_06032022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, June 3, 2022",
+      "event_id": "NFP_2022-06-03"
+    },
+    {
+      "timestamp": "2022-06-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_06102022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) June 10, 2022 USDL-22-1113",
+      "event_id": "CPI_2022-06-10"
+    },
+    {
+      "timestamp": "2022-07-08T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_07082022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, July 8, 2022",
+      "event_id": "NFP_2022-07-08"
+    },
+    {
+      "timestamp": "2022-07-13T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_07132022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) July 13, 2022 USDL-22-1470",
+      "event_id": "CPI_2022-07-13"
+    },
+    {
+      "timestamp": "2022-08-05T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_08052022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, August 5, 2022",
+      "event_id": "NFP_2022-08-05"
+    },
+    {
+      "timestamp": "2022-08-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_08102022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) August 10, 2022 USDL-22-1625",
+      "event_id": "CPI_2022-08-10"
+    },
+    {
+      "timestamp": "2022-09-02T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_09022022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, September 2, 2022",
+      "event_id": "NFP_2022-09-02"
+    },
+    {
+      "timestamp": "2022-09-13T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_09132022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, September 13, 2022 USDL-22-1834",
+      "event_id": "CPI_2022-09-13"
+    },
+    {
+      "timestamp": "2022-10-07T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_10072022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, October 7, 2022",
+      "event_id": "NFP_2022-10-07"
+    },
+    {
+      "timestamp": "2022-10-13T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_10132022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, October 13, 2022 USDL-22-1990",
+      "event_id": "CPI_2022-10-13"
+    },
+    {
+      "timestamp": "2022-11-04T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-10",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_11042022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, November 4, 2022",
+      "event_id": "NFP_2022-11-04"
+    },
+    {
+      "timestamp": "2022-11-10T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-10",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_11102022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, November 10, 2022 USDL-22-2140",
+      "event_id": "CPI_2022-11-10"
+    },
+    {
+      "timestamp": "2022-12-02T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_12022022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, December 2, 2022",
+      "event_id": "NFP_2022-12-02"
+    },
+    {
+      "timestamp": "2022-12-13T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_12132022.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, December 13, 2022 USDL-22-2304",
+      "event_id": "CPI_2022-12-13"
+    },
+    {
+      "timestamp": "2023-01-06T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2022-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_01062023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, January 6, 2023",
+      "event_id": "NFP_2023-01-06"
+    },
+    {
+      "timestamp": "2023-01-12T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2022-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_01122023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, January 12, 2023 USDL-23-0017",
+      "event_id": "CPI_2023-01-12"
+    },
+    {
+      "timestamp": "2023-02-03T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_02032023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, February 3, 2023",
+      "event_id": "NFP_2023-02-03"
+    },
+    {
+      "timestamp": "2023-02-14T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_02142023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, February 14, 2023 USDL-23-0277",
+      "event_id": "CPI_2023-02-14"
+    },
+    {
+      "timestamp": "2023-03-10T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_03102023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, March 10, 2023",
+      "event_id": "NFP_2023-03-10"
+    },
+    {
+      "timestamp": "2023-03-14T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_03142023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, March 14, 2023 USDL-23-0484",
+      "event_id": "CPI_2023-03-14"
+    },
+    {
+      "timestamp": "2023-04-07T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_04072023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, April 7, 2023",
+      "event_id": "NFP_2023-04-07"
+    },
+    {
+      "timestamp": "2023-04-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_04122023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, April 12, 2023 USDL-23-0674",
+      "event_id": "CPI_2023-04-12"
+    },
+    {
+      "timestamp": "2023-05-05T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_05052023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, May 5, 2023",
+      "event_id": "NFP_2023-05-05"
+    },
+    {
+      "timestamp": "2023-05-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_05102023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, May 10, 2023 USDL-23-0942",
+      "event_id": "CPI_2023-05-10"
+    },
+    {
+      "timestamp": "2023-06-02T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_06022023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, June 2, 2023",
+      "event_id": "NFP_2023-06-02"
+    },
+    {
+      "timestamp": "2023-06-13T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_06132023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, June 13, 2023 USDL-23-1301",
+      "event_id": "CPI_2023-06-13"
+    },
+    {
+      "timestamp": "2023-07-07T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_07072023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, July 7, 2023",
+      "event_id": "NFP_2023-07-07"
+    },
+    {
+      "timestamp": "2023-07-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_07122023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, July 12, 2023 USDL-23-1523",
+      "event_id": "CPI_2023-07-12"
+    },
+    {
+      "timestamp": "2023-08-04T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_08042023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, August 4, 2023",
+      "event_id": "NFP_2023-08-04"
+    },
+    {
+      "timestamp": "2023-08-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_08102023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, August 10, 2023 USDL-23-1734",
+      "event_id": "CPI_2023-08-10"
+    },
+    {
+      "timestamp": "2023-09-01T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_09012023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, September 1, 2023",
+      "event_id": "NFP_2023-09-01"
+    },
+    {
+      "timestamp": "2023-09-13T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_09132023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, September 13, 2023 USDL-23-1972",
+      "event_id": "CPI_2023-09-13"
+    },
+    {
+      "timestamp": "2023-10-06T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_10062023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, October 6, 2023",
+      "event_id": "NFP_2023-10-06"
+    },
+    {
+      "timestamp": "2023-10-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_10122023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, October 12, 2023 USDL-23-2185",
+      "event_id": "CPI_2023-10-12"
+    },
+    {
+      "timestamp": "2023-11-03T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-10",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_11032023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, November 3, 2023",
+      "event_id": "NFP_2023-11-03"
+    },
+    {
+      "timestamp": "2023-11-14T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-10",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_11142023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, November 14, 2023 USDL-23-2421",
+      "event_id": "CPI_2023-11-14"
+    },
+    {
+      "timestamp": "2023-12-08T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_12082023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, December 8, 2023",
+      "event_id": "NFP_2023-12-08"
+    },
+    {
+      "timestamp": "2023-12-12T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_12122023.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, December 12, 2023 USDL-23-2563",
+      "event_id": "CPI_2023-12-12"
+    },
+    {
+      "timestamp": "2024-01-05T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2023-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_01052024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, January 5, 2024",
+      "event_id": "NFP_2024-01-05"
+    },
+    {
+      "timestamp": "2024-01-11T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2023-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_01112024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, January 11, 2024 USDL-24-0019",
+      "event_id": "CPI_2024-01-11"
+    },
+    {
+      "timestamp": "2024-02-02T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_02022024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, February 2, 2024",
+      "event_id": "NFP_2024-02-02"
+    },
+    {
+      "timestamp": "2024-02-13T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_02132024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, February 13, 2024 USDL-24-0265",
+      "event_id": "CPI_2024-02-13"
+    },
+    {
+      "timestamp": "2024-03-08T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_03082024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, March 8, 2024",
+      "event_id": "NFP_2024-03-08"
+    },
+    {
+      "timestamp": "2024-03-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_03122024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, March 12, 2024 USDL-24-0483",
+      "event_id": "CPI_2024-03-12"
+    },
+    {
+      "timestamp": "2024-04-05T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_04052024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, April 5, 2024",
+      "event_id": "NFP_2024-04-05"
+    },
+    {
+      "timestamp": "2024-04-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_04102024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, April 10, 2024 USDL-24-0653",
+      "event_id": "CPI_2024-04-10"
+    },
+    {
+      "timestamp": "2024-05-03T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_05032024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, May 3, 2024",
+      "event_id": "NFP_2024-05-03"
+    },
+    {
+      "timestamp": "2024-05-15T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_05152024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, May 15, 2024 USDL-24-0944",
+      "event_id": "CPI_2024-05-15"
+    },
+    {
+      "timestamp": "2024-06-07T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_06072024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, June 7, 2024",
+      "event_id": "NFP_2024-06-07"
+    },
+    {
+      "timestamp": "2024-06-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_06122024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, June 12, 2024 USDL-24-1123",
+      "event_id": "CPI_2024-06-12"
+    },
+    {
+      "timestamp": "2024-07-05T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_07052024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, July 5, 2024",
+      "event_id": "NFP_2024-07-05"
+    },
+    {
+      "timestamp": "2024-07-11T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_07112024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, July 11, 2024 USDL-24-1325",
+      "event_id": "CPI_2024-07-11"
+    },
+    {
+      "timestamp": "2024-08-02T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_08022024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, August 2, 2024",
+      "event_id": "NFP_2024-08-02"
+    },
+    {
+      "timestamp": "2024-08-14T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_08142024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, August 14, 2024 USDL-24-1662",
+      "event_id": "CPI_2024-08-14"
+    },
+    {
+      "timestamp": "2024-09-06T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_09062024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, September 6, 2024",
+      "event_id": "NFP_2024-09-06"
+    },
+    {
+      "timestamp": "2024-09-11T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_09112024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, September 11, 2024 USDL-24-1864",
+      "event_id": "CPI_2024-09-11"
+    },
+    {
+      "timestamp": "2024-10-04T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_10042024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, October 4, 2024",
+      "event_id": "NFP_2024-10-04"
+    },
+    {
+      "timestamp": "2024-10-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_10102024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, October 10, 2024 USDL-24-2101",
+      "event_id": "CPI_2024-10-10"
+    },
+    {
+      "timestamp": "2024-11-01T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-10",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_11012024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, November 1, 2024",
+      "event_id": "NFP_2024-11-01"
+    },
+    {
+      "timestamp": "2024-11-13T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-10",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_11132024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, November 13, 2024 USDL-24-2303",
+      "event_id": "CPI_2024-11-13"
+    },
+    {
+      "timestamp": "2024-12-06T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_12062024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, December 6, 2024",
+      "event_id": "NFP_2024-12-06"
+    },
+    {
+      "timestamp": "2024-12-11T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_12112024.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, December 11, 2024 USDL-24-2516",
+      "event_id": "CPI_2024-12-11"
+    },
+    {
+      "timestamp": "2025-01-10T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2024-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_01102025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, January 10, 2025",
+      "event_id": "NFP_2025-01-10"
+    },
+    {
+      "timestamp": "2025-01-15T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2024-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_01152025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, January 15, 2025 USDL-25-0021",
+      "event_id": "CPI_2025-01-15"
+    },
+    {
+      "timestamp": "2025-02-07T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_02072025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, February 7, 2025",
+      "event_id": "NFP_2025-02-07"
+    },
+    {
+      "timestamp": "2025-02-12T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_02122025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, February 12, 2025 USDL-25-0174",
+      "event_id": "CPI_2025-02-12"
+    },
+    {
+      "timestamp": "2025-03-07T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_03072025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, March 7, 2025",
+      "event_id": "NFP_2025-03-07"
+    },
+    {
+      "timestamp": "2025-03-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_03122025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, March 12, 2025 USDL-25-0332",
+      "event_id": "CPI_2025-03-12"
+    },
+    {
+      "timestamp": "2025-04-04T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_04042025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, April 4, 2025",
+      "event_id": "NFP_2025-04-04"
+    },
+    {
+      "timestamp": "2025-04-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_04102025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, April 10, 2025 USDL-25-0459",
+      "event_id": "CPI_2025-04-10"
+    },
+    {
+      "timestamp": "2025-05-02T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_05022025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, May 2, 2025",
+      "event_id": "NFP_2025-05-02"
+    },
+    {
+      "timestamp": "2025-05-13T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_05132025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, May 13, 2025 USDL-25-0786",
+      "event_id": "CPI_2025-05-13"
+    },
+    {
+      "timestamp": "2025-06-06T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_06062025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, June 6, 2025",
+      "event_id": "NFP_2025-06-06"
+    },
+    {
+      "timestamp": "2025-06-11T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_06112025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, June 11, 2025 USDL-25-0955",
+      "event_id": "CPI_2025-06-11"
+    },
+    {
+      "timestamp": "2025-07-03T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_07032025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, July 3, 2025",
+      "event_id": "NFP_2025-07-03"
+    },
+    {
+      "timestamp": "2025-07-15T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_07152025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, July 15, 2025 USDL-25-1148",
+      "event_id": "CPI_2025-07-15"
+    },
+    {
+      "timestamp": "2025-08-01T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_08012025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, August 1, 2025",
+      "event_id": "NFP_2025-08-01"
+    },
+    {
+      "timestamp": "2025-08-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_08122025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, August 12, 2025 USDL-25-1264",
+      "event_id": "CPI_2025-08-12"
+    },
+    {
+      "timestamp": "2025-09-05T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_09052025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, September 5, 2025",
+      "event_id": "NFP_2025-09-05"
+    },
+    {
+      "timestamp": "2025-09-11T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_09112025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, September 11, 2025 USDL-25-1356",
+      "event_id": "CPI_2025-09-11"
+    },
+    {
+      "timestamp": "2025-10-24T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_10242025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, October 24, 2025 USDL-25-1502",
+      "event_id": "CPI_2025-10-24"
+    },
+    {
+      "timestamp": "2025-11-20T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_11202025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, November 20, 2025",
+      "event_id": "NFP_2025-11-20"
+    },
+    {
+      "timestamp": "2025-12-16T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_12162025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, December 16, 2025",
+      "event_id": "NFP_2025-12-16"
+    },
+    {
+      "timestamp": "2025-12-18T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-11",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_12182025.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, December 18, 2025 USDL-25-1584",
+      "event_id": "CPI_2025-12-18"
+    },
+    {
+      "timestamp": "2026-01-09T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2025-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_01092026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, January 9, 2026",
+      "event_id": "NFP_2026-01-09"
+    },
+    {
+      "timestamp": "2026-01-13T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2025-12",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_01132026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, January 13, 2026 USDL-26-0042",
+      "event_id": "CPI_2026-01-13"
+    },
+    {
+      "timestamp": "2026-02-11T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_02112026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, February 11, 2026",
+      "event_id": "NFP_2026-02-11"
+    },
+    {
+      "timestamp": "2026-02-13T13:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2026-01",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_02132026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, February 13, 2026 USDL-26-0186",
+      "event_id": "CPI_2026-02-13"
+    },
+    {
+      "timestamp": "2026-03-06T13:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_03062026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, March 6, 2026",
+      "event_id": "NFP_2026-03-06"
+    },
+    {
+      "timestamp": "2026-03-11T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2026-02",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_03112026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, March 11, 2026 USDL-26-0437",
+      "event_id": "CPI_2026-03-11"
+    },
+    {
+      "timestamp": "2026-04-03T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_04032026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, April 3, 2026",
+      "event_id": "NFP_2026-04-03"
+    },
+    {
+      "timestamp": "2026-04-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2026-03",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_04102026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, April 10, 2026 USDL-26-0599",
+      "event_id": "CPI_2026-04-10"
+    },
+    {
+      "timestamp": "2026-05-08T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_05082026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, May 8, 2026",
+      "event_id": "NFP_2026-05-08"
+    },
+    {
+      "timestamp": "2026-05-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2026-04",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_05122026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, May 12, 2026 USDL-26-0721",
+      "event_id": "CPI_2026-05-12"
+    },
+    {
+      "timestamp": "2026-06-05T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_06052026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, June 5, 2026",
+      "event_id": "NFP_2026-06-05"
+    },
+    {
+      "timestamp": "2026-06-10T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2026-05",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_06102026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, June 10, 2026 USDL-26-0824",
+      "event_id": "CPI_2026-06-10"
+    },
+    {
+      "timestamp": "2026-07-02T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_07022026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Thursday, July 2, 2026",
+      "event_id": "NFP_2026-07-02"
+    },
+    {
+      "timestamp": "2026-07-14T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2026-06",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_07142026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Tuesday, July 14, 2026 USDL-26-1191",
+      "event_id": "CPI_2026-07-14"
+    },
+    {
+      "timestamp": "2026-08-07T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_08072026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, August 7, 2026",
+      "event_id": "NFP_2026-08-07"
+    },
+    {
+      "timestamp": "2026-08-12T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2026-07",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_08122026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Wednesday, August 12, 2026 USDL-26-1378",
+      "event_id": "CPI_2026-08-12"
+    },
+    {
+      "timestamp": "2026-09-04T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_09042026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, September 4, 2026",
+      "event_id": "NFP_2026-09-04"
+    },
+    {
+      "timestamp": "2026-09-11T12:30:00.000Z",
+      "event": "CPI",
+      "releaseperiod": "2026-08",
+      "sourceURL": "https://www.bls.gov/news.release/archives/cpi_09112026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, September 11, 2026 USDL-26-1496",
+      "event_id": "CPI_2026-09-11"
+    },
+    {
+      "timestamp": "2026-10-02T12:30:00.000Z",
+      "event": "NFP",
+      "releaseperiod": "2026-09",
+      "sourceURL": "https://www.bls.gov/news.release/archives/empsit_10022026.htm",
+      "verification": "official_archived_release_embargo_header",
+      "embargo_header": "8:30 a.m. (ET) Friday, October 2, 2026",
+      "event_id": "NFP_2026-10-02"
+    }
+  ]
+}

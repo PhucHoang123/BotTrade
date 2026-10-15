@@ -86,7 +86,7 @@ class IctSetup:
         return signal
 
 
-def run_ict_backtest(candles, quantity=1, commission=1., slippage=.1, *, enforce_account_limit=True, unlimited_entries=False, risk_policy=None):
+def run_ict_backtest(candles, quantity=1, commission=1., slippage=.1, *, enforce_account_limit=True, unlimited_entries=False, risk_policy=None, setup_factory=None):
     from account_backtest import validate_inputs
     validate_inputs(candles, quantity, commission, slippage)
     if risk_policy is not None and not enforce_account_limit:
@@ -100,7 +100,8 @@ def run_ict_backtest(candles, quantity=1, commission=1., slippage=.1, *, enforce
     max_dd = 0.
     position = pending = breach = None
     trades, timeline = [], []
-    setup = IctSetup()
+    make_setup = setup_factory or IctSetup
+    setup = make_setup()
     previous_time = previous_contract = current_session = active_window = None
     used = set()
     gaps = 0
@@ -133,7 +134,7 @@ def run_ict_backtest(candles, quantity=1, commission=1., slippage=.1, *, enforce
             if position is not None:
                 raise ValueError(f'Missing minute or contract change while exposed: {previous_time.isoformat()} to {timestamp}; cannot infer fills')
             pending = None
-            setup = IctSetup()
+            setup = make_setup()
         session = session_key(timestamp)
         if current_session is not None and session != current_session:
             if position is not None:
@@ -212,6 +213,9 @@ def run_ict_backtest(candles, quantity=1, commission=1., slippage=.1, *, enforce
                                 target=target, session=window[1], quantity=contracts,
                                 risk_budget=budget,planned_stop_loss=unit_risk*contracts if unit_risk is not None else None) if contracts else None
                 if position is not None:
+                    for field in ('signal_time','context_available_at','context_bar_starts','liquidity_reference','structure_reference','sweep_time'):
+                        if field in pending:
+                            position[field]=pending[field]
                     cash -= commission*contracts
                     used.add(window)
             pending = None
@@ -273,7 +277,7 @@ def run_ict_backtest(candles, quantity=1, commission=1., slippage=.1, *, enforce
     risk = dict(timeline=timeline,breach=breach,loss_threshold=threshold,
                 remaining_allowance=cash-threshold,max_marked_drawdown=max_dd,
                 final_marked_equity=cash,
-                status='BREACHED — simulation stopped' if breach else 'No breach detected under stated candle assumptions')
+                status='BREACHED â€” simulation stopped' if breach else 'No breach detected under stated candle assumptions')
     if permanent_locked and breach is None:
         risk['status']='Protective account stop: trading permanently disabled'
     if not enforce_account_limit:

@@ -2,6 +2,8 @@
 from dataclasses import dataclass, asdict
 import math
 
+FLOOR_LOCK_LEVEL = 25100.
+
 
 @dataclass(frozen=True)
 class RiskPolicy:
@@ -25,12 +27,63 @@ class RiskPolicy:
     def settings(self):
         return asdict(self)
 
+    def fractions(self, threshold):
+        return self.equity_fraction, self.allowance_fraction
+
     def size(self, equity, threshold, session_start, stop_distance, commission, slippage):
+        equity_fraction, allowance_fraction = self.fractions(threshold)
         allowance=equity-threshold
         account_room=allowance-self.account_buffer
         daily_room=equity-(session_start-self.daily_loss)
-        budget=max(0.,min(equity*self.equity_fraction,allowance*self.allowance_fraction,
+        budget=max(0.,min(equity*equity_fraction,allowance*allowance_fraction,
                           account_room,daily_room))
         per_contract=stop_distance*10 + slippage*10 + 2*commission
         quantity=min(self.max_contracts,math.floor((budget+1e-9)/per_contract)) if per_contract>0 else 0
         return quantity,budget,per_contract
+
+
+@dataclass(frozen=True)
+class HigherStartRiskPolicy(RiskPolicy):
+    """Separate experiment: higher fractions from the first entry onward.
+
+    The floor still trails normally; locking it does not increase these
+    fractions again. Daily room, account buffer and contract costs still bind.
+    """
+    equity_fraction: float = .005
+    allowance_fraction: float = .10
+
+    def settings(self):
+        return dict(super().settings(), profile='higher_start',
+                    activation='Higher fractions apply from the first entry; unchanged after floor lock')
+
+
+@dataclass(frozen=True)
+class LockedFloorRiskPolicy(RiskPolicy):
+    """Opt-in higher risk fractions after the actual loss floor has locked.
+
+    Current cash or an intraday peak never activates this policy. The engine
+    supplies its observed EOD-trailing threshold; the same daily room, account
+    buffer, costs and integer contract cap apply in both phases.
+    """
+    locked_equity_fraction: float = .005
+    locked_allowance_fraction: float = .10
+    lock_threshold = FLOOR_LOCK_LEVEL
+
+    def __post_init__(self):
+        super().__post_init__()
+        for value in (self.locked_equity_fraction, self.locked_allowance_fraction):
+            if not math.isfinite(value) or not 0 < value <= 1:
+                raise ValueError('Locked risk fractions must be finite and in (0, 1]')
+
+    def phase(self, threshold):
+        return 'after_lock' if threshold >= self.lock_threshold else 'before_lock'
+
+    def fractions(self, threshold):
+        if self.phase(threshold) == 'after_lock':
+            return self.locked_equity_fraction, self.locked_allowance_fraction
+        return super().fractions(threshold)
+
+    def settings(self):
+        return dict(super().settings(), profile='scale_after_lock',
+                    lock_threshold=self.lock_threshold,
+                    activation='Observed loss threshold reaches its fixed cap; no current-equity or intraday-peak trigger')
