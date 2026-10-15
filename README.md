@@ -158,3 +158,45 @@ research. It applies account risk limits to both models and does not reset accou
 Actual trade sizes, planned risk, skipped entries, protective events and last trade
 are exported. Survival may mean no affordable entries remain, not profitability.
 The original ict strategy remains available with one contract and one entry/window.
+
+## Multi-timeframe data preparation
+
+See MTF_DATA_PLAN.md for native purchase planning, cache reuse, UTC vs New York
+session boundaries, contract and quality flags, and earliest-completion timestamps.
+Run `python plan_mgc_timeframes.py` for metadata-only estimates. Explicit approval
+is required before any new candle downloads. This stage changes no trading logic.
+
+## Authorized reduced timeframe preparation
+
+User selected 5m, 15m, 30m, 1h, 4h, daily, monthly and yearly; no 1s.
+New native purchases authorized: ohlcv-1h and ohlcv-1d, combined estimated cap $0.35.
+Cached ohlcv-1m is reused. Run:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest test_prepare_mgc_timeframes -v
+.\.venv\Scripts\python.exe prepare_mgc_timeframes.py --download-approved
+```
+
+prepare_mgc_timeframes.py rechecks prices before either purchase, preserves DBN
+files and request/hash manifests, and refuses incomplete-download state to avoid
+blind repeat billing. Reuse completed raw downloads on retry. Cache directory:
+data/databento/MGC_mtf_20211014_20261014/. Each prepared-* folder contains timeframe
+CSVs, per-file manifests, inventory.csv and audit.json plus native gap/transition
+lists and native-hour/day vs minute cross-schema difference files.
+
+Sources: 5m/15m/30m from minutes; 1h native; 4h from native hours on UTC 4-hour grid;
+daily_utc_native native; daily_session from minutes on 18:00 New York boundaries;
+monthly_session/yearly_session from session daily on session-date calendar periods.
+UTC daily and session daily remain separate. All aggregation uses first/max/min/
+last/sum and retains all source contract IDs. Mixed-contract bars are flagged and
+must not be used for ordinary returns without a roll policy. No prices are filled.
+Unobserved grid slots include closures and possible no-trade intervals: they are
+not automatically confirmed missing data. Calendar completeness and trade-level
+verification remain unresolved; provider quality flags are dataset-wide.
+
+available_at equals theoretical bar_end, not observed publication arrival. It is
+an earliest completion bound; a future backtest must model latency/revisions.
+Partial initial/final calendar periods stay flagged, and availability never gets
+moved earlier to the request end. New York boundaries use calendar wall times and
+IANA DST conversion. Final partial yearly/monthly bars are not completed bars.
+This pipeline does not alter strategies/risk or call broker/order endpoints.
