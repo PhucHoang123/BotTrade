@@ -42,6 +42,25 @@ class ExecutionData:
         self.session_events = np.r_[0, np.flatnonzero(self.sessions[1:] != self.sessions[:-1]) + 1]
         self.session_event_set = set(map(int, self.session_events))
 
+    def window(self, start, end):
+        """Share validated arrays for a nonempty half-open UTC execution window.
+
+        Account state is still initialized fresh by run_candidate. Re-index
+        session events, including the first observed row, for every account.
+        """
+        left, right = pd.Timestamp(start), pd.Timestamp(end)
+        if left.tz is None or right.tz is None or left >= right:
+            raise ValueError('Execution window needs ordered timezone-aware bounds')
+        begin, finish = self.index.searchsorted(left), self.index.searchsorted(right)
+        if begin >= finish:
+            raise ValueError('Execution window contains no observed minutes')
+        view = object.__new__(ExecutionData)
+        for name in ('index', 'ns', 'ohlc', 'ids', 'dates', 'clock', 'sessions'):
+            setattr(view, name, getattr(self, name)[begin:finish])
+        view.session_events = np.r_[0, np.flatnonzero(view.sessions[1:] != view.sessions[:-1])+1]
+        view.session_event_set = set(map(int, view.session_events))
+        return view
+
 
 def _window(time, config):
     windows = config.get("entry_windows", [{"timezone": config.get("entry_timezone", NY),
@@ -55,7 +74,7 @@ def _window(time, config):
 
 
 def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.1,
-                  eligible_dates=None, risk_policy=None, capture_path=False):
+                  eligible_dates=None, risk_policy=None, capture_path=False, profit_target=None):
     """Return completed trades plus explicit success/partial-failure diagnostics.
 
     Signals are indexed by their prospective next-minute OPEN/availability time.
@@ -67,6 +86,9 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
         raise ValueError("Unknown mode")
     if not math.isfinite(commission) or commission < 0 or not math.isfinite(slippage) or slippage < 0:
         raise ValueError("Costs must be finite and nonnegative")
+    if profit_target is not None and (not math.isfinite(profit_target) or profit_target <= 25000):
+        raise ValueError('Optional closed-equity target must exceed initial equity')
+    target_reached_time = None
     policy = (risk_policy or RiskPolicy()) if mode == "protected" else None
     scaling = (dict(first_lock_time=None, scaled_entries=0, eligible_after_lock=0,
                     skipped_risk_after_lock=0, profile='scale_after_lock',
@@ -120,7 +142,7 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
     used_directions = set()
     daily_locked = permanent = False
     breach = error = stop_time = None
-    trades, protections, marks = [], [], []
+    trades, protections, marks, risk_suppressions = [], [], [], []
     previous_exposed = None
     i = 0
 
@@ -139,7 +161,7 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
         return value
 
     def close(reference, stamp, reason):
-        nonlocal cash, position, breach
+        nonlocal cash, position, breach, target_reached_time
         side, q = position["side"], position["quantity"]
         fill = tick(reference-side*slippage, up=side < 0)
         gross = round((fill-position["entry_price"])*side*10*q, 8)
@@ -157,6 +179,10 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
         observe(fill, stamp)
         if policy is not None and cash <= threshold+1e-8 and breach is None:
             breach = {"timestamp": stamp.isoformat(), "phase": "exit_after_fee", "equity": cash, "threshold": threshold}
+        if profit_target is not None and cash >= profit_target and target_reached_time is None:
+            target_reached_time = stamp.isoformat()
+            marks.append(dict(timestamp=stamp.isoformat(), equity=cash,
+                              loss_threshold=threshold if policy else None))
 
     def protect_at_open(price, stamp):
         nonlocal permanent, daily_locked, breach, stop_time
@@ -174,7 +200,8 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
         reason = None
         if liquidation <= threshold+policy.account_buffer+1e-8:
             permanent, reason = True, "account_protection"
-        elif not daily_locked and liquidation <= session_start-policy.daily_loss+1e-8:
+        elif (not daily_locked and
+              liquidation <= session_start-policy.daily_loss_limit(session_start, threshold)+1e-8):
             daily_locked, reason = True, "daily_limit"
         if reason:
             if position is not None:
@@ -206,7 +233,7 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
         if scaling is not None and scaling['first_lock_time'] is None and policy.phase(threshold) == 'after_lock':
             scaling['first_lock_time'] = stamp.isoformat()
         protect_at_open(o, stamp)
-        if breach or permanent:
+        if breach or permanent or target_reached_time:
             break
         if position is not None:
             mean_signal = mean_at.get(i)
@@ -220,7 +247,7 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
             elif mean_exit:
                 close(o, stamp, "mean_exit")
             protect_at_open(o, stamp)
-        if breach or permanent:
+        if breach or permanent or target_reached_time:
             break
         row = signal_at.get(i) if stream is None else None
         if stream is not None:
@@ -265,16 +292,21 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
                 raw_stop = (fill-side*float(row.stop_distance) if pd.notna(row.stop_distance) else float(row.stop))
                 stop = tick(raw_stop, up=side < 0)
                 distance = (fill-stop)*side
+                row_target_r = row.get("target_r", np.nan)
+                target_r = (float(row_target_r) if pd.notna(row_target_r)
+                            else float(config.get("target_r", 2.)))
                 opening_invalid = pd.isna(row.stop_distance) and (o-stop)*side <= 0
                 if side not in (-1, 1) or not math.isfinite(distance) or distance <= 0 or opening_invalid:
                     diagnostics["invalid_initial_stop"] += 1
+                elif not math.isfinite(target_r) or target_r <= 0:
+                    diagnostics["invalid_target_r"] += 1
                 elif (pd.notna(row.get('min_stop_distance')) and
                       (not math.isfinite(float(row.min_stop_distance)) or distance+1e-8 < float(row.min_stop_distance))):
                     diagnostics['minimum_risk_rejected'] += 1
                 elif ((pd.notna(row.get('target_floor')) and
-                       tick(fill+side*config.get('target_r', 2.)*distance, up=side < 0) < float(row.target_floor)-1e-8)
+                       tick(fill+side*target_r*distance, up=side < 0) < float(row.target_floor)-1e-8)
                       or (pd.notna(row.get('target_ceiling')) and
-                          tick(fill+side*config.get('target_r', 2.)*distance, up=side < 0) > float(row.target_ceiling)+1e-8)):
+                          tick(fill+side*target_r*distance, up=side < 0) > float(row.target_ceiling)+1e-8)):
                     diagnostics['insufficient_target_room'] += 1
                 else:
                     after_lock = scaling is not None and policy.phase(threshold) == 'after_lock'
@@ -284,15 +316,52 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
                         cash, threshold, session_start, distance, commission, slippage)
                     if not q:
                         diagnostics["skipped_risk"] += 1
+                        metadata = (policy.entry_metadata(cash, threshold, session_start)
+                                    if hasattr(policy, "entry_metadata") else {})
+                        if not metadata:
+                            equity_fraction, allowance_fraction = policy.fractions(threshold)
+                            phase = (policy.phase(threshold)
+                                     if hasattr(policy, "phase") else "constant")
+                            metadata = {
+                                "risk_phase": phase,
+                                "risk_tier": phase,
+                                "loss_threshold_at_entry": threshold,
+                                "equity_at_entry": cash,
+                                "session_start_cash_at_entry": session_start,
+                                "equity_fraction_at_entry": equity_fraction,
+                                "allowance_fraction_at_entry": allowance_fraction,
+                            }
+                        reason = ("zero_budget" if budget <= 1e-9
+                                  else "one_contract_exceeds_budget")
+                        suppressed = {
+                            "timestamp": stamp.isoformat(),
+                            "reason": reason,
+                            "strategy_id": (str(row.get("strategy_id"))
+                                            if pd.notna(row.get("strategy_id")) else None),
+                            "regime_id": (str(row.get("regime_id"))
+                                          if pd.notna(row.get("regime_id")) else None),
+                            "side": side,
+                            "entry_reference": o,
+                            "modeled_entry_fill": fill,
+                            "modeled_stop": stop,
+                            "stop_distance_points": distance,
+                            "risk_budget": budget,
+                            "planned_one_contract_loss": unit,
+                            "commission_per_side": commission,
+                            "slippage_points_per_side": slippage,
+                            **metadata,
+                        }
+                        risk_suppressions.append(suppressed)
                         if after_lock:
                             scaling['skipped_risk_after_lock'] += 1
                     else:
-                        target = tick(fill+side*config.get("target_r", 2.)*distance, up=side < 0)
+                        target = tick(fill+side*target_r*distance, up=side < 0)
                         local = stamp.tz_convert(NY)
                         session_name = "London" if local.hour < 7 else "NY"
                         position = dict(entry_time=stamp.isoformat(), entry_price=fill, entry_reference=o,
                             side=side, direction="long" if side == 1 else "short", quantity=q,
                             stop=stop, target=target, initial_r=distance,
+                            target_r=target_r,
                             risk_budget=budget, planned_stop_loss=unit*q if unit is not None else None,
                             signal_time=pd.Timestamp(row.signal_time).isoformat(),
                             source_available_at=pd.Timestamp(row.source_available_at).isoformat(),
@@ -301,13 +370,16 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
                             deadline_ns=int(data.ns[i]+float(row.hold_minutes)*60_000_000_000),
                             entry_slippage_dollars=abs(fill-o)*10*q, mae_points=0., mfe_points=0.,
                             excursion_assumption="Conservative OHLC path; stop-minute favorable excursion unknown")
-                        if policy is not None:
+                        if policy is not None and hasattr(policy, 'entry_metadata'):
+                            position.update(policy.entry_metadata(cash, threshold, session_start))
+                        elif policy is not None:
                             eq_fraction, allowance_fraction = policy.fractions(threshold)
                             position.update(risk_phase=policy.phase(threshold) if scaling is not None else 'constant',
                                             loss_threshold_at_entry=threshold,
                                             equity_fraction_at_entry=eq_fraction,
                                             allowance_fraction_at_entry=allowance_fraction)
-                        for audit_key in ('event_id', 'arm_time', 'frozen_atr', 'atr_available_at', 'min_stop_distance',
+                        for audit_key in ('strategy_id', 'regime_id', 'router_tie_break',
+                                          'event_id', 'arm_time', 'frozen_atr', 'atr_available_at', 'min_stop_distance',
                                           'target_floor', 'target_ceiling', 'one_attempt_key',
                                           'pre_release_high', 'pre_release_low', 'pre_release_close',
                                           'publication_time', 'release_event', 'releaseperiod', 'calendar_sourceURL'):
@@ -320,14 +392,15 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
                         entries += 1
                         used_directions.add(side)
                         protect_at_open(o, stamp)
-        if breach or permanent:
+        if breach or permanent or target_reached_time:
             break
         if position is not None:
             side, q = position["side"], position["quantity"]
             effective_stop = position["stop"]
             protective_reason = None
             if policy is not None:
-                account_floor, daily_floor = threshold+policy.account_buffer, session_start-policy.daily_loss
+                account_floor = threshold+policy.account_buffer
+                daily_floor = session_start-policy.daily_loss_limit(session_start, threshold)
                 floor = max(account_floor, daily_floor)
                 protective = tick(position["entry_price"]+(floor+q*(commission+slippage*10)-cash)/(10*q*side), up=side > 0)
                 if (protective-effective_stop)*side > 1e-8:
@@ -364,8 +437,9 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
         if held_at_open or row is not None or i in data.session_event_set:
             marks.append({"timestamp": stamp.isoformat(), "equity": cash if position is None else cash+(c-position["entry_price"])*10*position["side"]*position["quantity"],
                           "loss_threshold": threshold if policy else None})
-        if breach or permanent:
-            stop_time = stop_time or stamp.isoformat()
+        if breach or permanent or target_reached_time:
+            if breach or permanent:
+                stop_time = stop_time or stamp.isoformat()
             break
         previous_exposed = i if position is not None else None
         if position is not None:
@@ -378,9 +452,13 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
     if position is not None and error is None:
         error = {"timestamp": data.index[min(i, len(data.index)-1)].isoformat(), "reason": "Dataset ended while exposed"}
     last = min(i, len(data.index)-1)
-    status = "failed_data" if error else "breached" if breach else "protective_stop" if permanent else "completed"
+    status = ("failed_data" if error else "breached" if breach else "protective_stop" if permanent
+              else "target_reached" if target_reached_time else "completed")
+    if len(risk_suppressions) != diagnostics.get("skipped_risk", 0):
+        raise AssertionError("Risk-suppression audit does not reconcile to diagnostics")
     result = dict(trades=trades, marks=marks, status=status, error=error, breach=breach,
                 permanently_disabled=permanent, protection_events=protections,
+                risk_suppression_audit=risk_suppressions,
                 stop_time=stop_time, final_equity=cash, max_marked_drawdown=max_dd,
                 loss_threshold=threshold if policy else None,
                 last_processed=data.index[last].isoformat(), candles_processed=last+1,
@@ -395,4 +473,7 @@ def run_candidate(data, candidate, *, mode="research", commission=1., slippage=.
         result['setup_audit'] = getattr(stream, 'audits', [])
     if capture_path:
         result['path'] = path
+    if profit_target is not None:
+        result.update(profit_target=profit_target, target_reached=target_reached_time is not None,
+                      target_reached_time=target_reached_time)
     return result

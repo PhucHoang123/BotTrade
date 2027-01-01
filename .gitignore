@@ -9,6 +9,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+discord-webhook.dpapi
+*.discord-reporter.checkpoint.json
+*.discord-reporter.outbox.json
 
 # Generated backtest results
 outputs/

@@ -74,6 +74,44 @@ class SuiteExecutionTests(unittest.TestCase):
         self.assertAlmostEqual(result["final_equity"], 25039)
         self.assertAlmostEqual(trade["r_multiple"], 39/21)
 
+    def test_per_signal_target_r_and_portfolio_attribution_are_preserved(self):
+        f = minute_frame()
+        f.loc[f.index[2], "high"] = 2003
+        spec = candidate(f)
+        spec["signals"]["target_r"] = 1.0
+        spec["signals"]["strategy_id"] = "R13"
+        spec["signals"]["regime_id"] = "failed_opening_breakout"
+        trade = run(f, spec)["trades"][0]
+        self.assertEqual(trade["exit_reason"], "target")
+        self.assertAlmostEqual(trade["target_r"], 1.0)
+        self.assertAlmostEqual(trade["target"], 2002.2)
+        self.assertEqual(trade["strategy_id"], "R13")
+        self.assertEqual(trade["regime_id"], "failed_opening_breakout")
+
+    def test_invalid_per_signal_target_r_rejects_entry(self):
+        f = minute_frame()
+        spec = candidate(f)
+        spec["signals"]["target_r"] = 0.0
+        result = run(f, spec)
+        self.assertEqual(result["trades"], [])
+        self.assertEqual(result["diagnostics"]["invalid_target_r"], 1)
+
+    def test_per_signal_target_r_controls_structural_target_room(self):
+        f = minute_frame()
+        f.loc[f.index[2], "high"] = 2003.
+        one_r = candidate(f)
+        one_r["signals"]["target_r"] = 1.0
+        one_r["signals"]["target_ceiling"] = 2003.0
+        accepted = run(f, one_r)
+        self.assertEqual(len(accepted["trades"]), 1)
+        self.assertAlmostEqual(accepted["trades"][0]["target"], 2002.2)
+
+        two_r = candidate(f)
+        two_r["signals"]["target_ceiling"] = 2003.0
+        rejected = run(f, two_r)
+        self.assertEqual(rejected["trades"], [])
+        self.assertEqual(rejected["diagnostics"]["insufficient_target_room"], 1)
+
     def test_stop_gap_uses_adverse_open_and_slippage(self):
         f = minute_frame()
         f.loc[f.index[2], ["open", "high", "low", "close"]] = [1997, 1997.5, 1996.5, 1997]
@@ -161,6 +199,12 @@ class SuiteExecutionTests(unittest.TestCase):
         self.assertEqual(result["trades"], [])
         self.assertEqual(result["diagnostics"]["skipped_risk"], 1)
         self.assertAlmostEqual(result["final_equity"], 25000)
+        self.assertEqual(len(result["risk_suppression_audit"]), 1)
+        audit = result["risk_suppression_audit"][0]
+        self.assertEqual(audit["reason"], "one_contract_exceeds_budget")
+        self.assertEqual(audit["risk_tier"], "constant")
+        self.assertAlmostEqual(audit["risk_budget"], 50.)
+        self.assertGreater(audit["planned_one_contract_loss"], audit["risk_budget"])
 
     def test_protective_gap_permanently_stops_and_drawdown_includes_liquidation_costs(self):
         f = minute_frame()

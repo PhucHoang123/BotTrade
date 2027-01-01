@@ -164,7 +164,7 @@ def build_r16(market):
     return dict(signals=signals, config=config, diagnostics=diagnostics)
 
 
-def build_r17(market):
+def build_r17(market, repeat_events=False):
     """Prior12-bar range with exact13-close efficiency and repeated edge touches."""
     five = _frame(market, "5m")
     high = _rolling_prior(five, "high", 12, "max")
@@ -201,7 +201,18 @@ def build_r17(market):
     keys = "R17:"+labels+pd.Series(np.where(long, ":lower", ":upper"), index=five.index)
     triggered = (long ^ short) & _window(five.index)
     selected = pd.Series(False, index=five.index)
-    selected.loc[triggered] = ~keys.loc[triggered].duplicated()
+    if repeat_events:
+        # Require a fresh false-to-true rejection and at least three completed
+        # bars between same-edge attempts. Rejected/busy intents consume it too.
+        last_attempt = {}
+        for i in np.flatnonzero(triggered.to_numpy()):
+            same_previous = i > 0 and bool(triggered.iloc[i-1]) and keys.iloc[i-1] == keys.iloc[i]
+            if not same_previous and i-last_attempt.get(keys.iloc[i], -100) >= 3:
+                selected.iloc[i] = True
+                last_attempt[keys.iloc[i]] = i
+        keys = keys+':'+pd.Series(five.index.astype(str), index=five.index)
+    else:
+        selected.loc[triggered] = ~keys.loc[triggered].duplicated()
     midpoint = (high+low)/2
     stops = pd.Series(np.where(long, np.minimum(five.low, low)-.1,
                                np.maximum(five.high, high)+.1), index=five.index)
@@ -212,6 +223,8 @@ def build_r17(market):
                      stop_buffer_points=.1, minimum_stop_atr_multiple=.5,
                      target_room="Actual-fill1R target cannot pass prior-range midpoint",
                      attempts="One intent per edge per NY futures session, including rejected entries")
+    if repeat_events:
+        config['parameters']['attempts'] = 'Fresh false-to-true rejection events; minimum three bars between same-edge attempts'
     signals = _signals(five, sides, selected, atr, config,
                        "Low-efficiency prior range edge rejects after separated touches",
                        stops=stops, event_keys=keys,

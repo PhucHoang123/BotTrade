@@ -1,0 +1,39 @@
+{
+  "experiment_id": "C01_PRENY_MOMENTUM_V1_CORRECTION1",
+  "strategy_experiment_id": "C01_PRENY_MOMENTUM_V1",
+  "strategy_spec_path": "research/specs/C01_PRENY_MOMENTUM_V1.json",
+  "strategy_spec_sha256": "c17076052d53a57aa4e999d2808a222cf66c4d23b1f647e425c1504592ae84ca",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "registered_date": "2026-10-17",
+  "parameters_changed": false,
+  "purpose": "Correct the C01 eligibility denominator and audit export without changing any strategy, execution, cost, risk, period, control, or screening parameter.",
+  "supersedes": {
+    "output_directory": "C:/Users/phucm/Documents/Codex/2026-10-14/im-x20/outputs/mgc-cycle01-preny-momentum-20261017-01",
+    "results_sha256": "5622e0c9bd5a6f51c63c5816f20c6e6c7db4803eeb3d43cfaf5fd5d7b61b1dfb",
+    "terminal_record_hash": "d850b57e0493fcfe9b9b4def223440e265e895a28b0ff1cce4f7e8ff6a78945a",
+    "status": "SUPERSEDED_BY_CORRECTED_COVERAGE_REPORT"
+  },
+  "defect": {
+    "description": "The first report formed its accepted-date denominator from the exact 02:00 through 09:01 minute gate alone. The frozen strategy specification also requires five exact eligible same-contract hourly bars and a valid latest ATR14. Signal construction already enforced those hourly rules, so trade P/L was not affected, but the report overstated accepted days and understated the signal rate.",
+    "secondary_export_issue": "The first opportunities.csv serialized the same prospective_fill_time as both index and column, producing a duplicate CSV header."
+  },
+  "correction": {
+    "combined_eligibility": [
+      "Pass the original exact 422-minute 02:00 through 09:01 New York gate",
+      "Have an observed 06:00 hourly audit row whose exact five-hour context is ready under the original frozen rules",
+      "Require the hourly context instrument to equal the one minute-window instrument"
+    ],
+    "missing_context_policy": "A date with no 06:00 hourly audit row is an explicit rejection named missing_0600_hourly_context.",
+    "exports": "Write minute_coverage.csv separately, write combined coverage.csv as the authoritative eligibility table, and serialize opportunities.csv with one prospective_fill_time column.",
+    "expected_effect": "Coverage denominators and related rates may change. Strategy signals, fills, costs, exits, randomized-control opportunity surface, account rules, and frozen success criteria remain identical. Any unexpected trade-ledger difference is a correction-run failure."
+  },
+  "unchanged_from_strategy_spec": [
+    "Five-hour pre-New-York momentum signal and +/-1 ATR14 threshold",
+    "07:00 decision, 07:01 entry, one entry per session",
+    "One ATR stop, 1R target, 120-minute hold, stop-first intrabar ordering",
+    "$1 commission and 0.1/0.3-point slippage assumptions",
+    "Fixed-one-contract research and conservative protected RiskPolicy",
+    "Chronological periods, 2,000 matched control draws, seed 20261017, and every pass criterion"
+  ],
+  "evidence_status": "The first result has already been viewed. This correction is a deterministic data-eligibility repair, not a new holdout or a parameter search."
+}

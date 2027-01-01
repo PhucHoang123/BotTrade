@@ -30,11 +30,15 @@ class RiskPolicy:
     def fractions(self, threshold):
         return self.equity_fraction, self.allowance_fraction
 
+    def daily_loss_limit(self, session_start, threshold):
+        """Return the fixed net-loss limit for the current session."""
+        return self.daily_loss
+
     def size(self, equity, threshold, session_start, stop_distance, commission, slippage):
         equity_fraction, allowance_fraction = self.fractions(threshold)
         allowance=equity-threshold
         account_room=allowance-self.account_buffer
-        daily_room=equity-(session_start-self.daily_loss)
+        daily_room=equity-(session_start-self.daily_loss_limit(session_start, threshold))
         budget=max(0.,min(equity*equity_fraction,allowance*allowance_fraction,
                           account_room,daily_room))
         per_contract=stop_distance*10 + slippage*10 + 2*commission

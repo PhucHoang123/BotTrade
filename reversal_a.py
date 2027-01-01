@@ -74,7 +74,7 @@ def _audit(audits, stamp, arm, action, reason):
 
 def _range_reversal(market, sid, timezone, range_start, range_minutes,
                     arm_start, arm_end, entry_end, trigger_bars, hold,
-                    consume_on_arm, entries, fresh_crossing):
+                    consume_on_arm, entries, fresh_crossing, repeat_events=False):
     frame = _frame(market, "5m")
     levels, range_diagnostics = opening_range_levels(
         market["minute"], frame, range_start, range_minutes, timezone)
@@ -83,7 +83,10 @@ def _range_reversal(market, sid, timezone, range_start, range_minutes,
                      entry_end, timezone, hold, entries)
     config["parameters"] = dict(range_start_minute=range_start,
         range_minutes=range_minutes, arm_start_minute=arm_start, arm_end_minute=arm_end,
-        arm_clock_interpretation="completed-bar decision timestamps in [start,end); R19 15:15 London excluded",
+        arm_clock_interpretation=(
+            "completed-bar decision timestamps in [start,end); "
+            f"arm end minute {arm_end} is excluded"
+        ),
         trigger_next_bars=trigger_bars, breakout_buffer=.1, stop_buffer=.1,
         target_must_remain_inside_range=True, atr_freeze="completed 5m bar before arm",
         consume_boundary_at_first_arm=consume_on_arm,
@@ -141,7 +144,8 @@ def _range_reversal(market, sid, timezone, range_start, range_minutes,
                     ceiling=H if side == 1 else np.nan))
                 diagnostics["triggered"] += 1
                 _audit(audits, stamp, arm, "intent", "re-entry; actual-fill minimum risk and target room checked by engine")
-                used_days.add(day)
+                if not repeat_events:
+                    used_days.add(day)
                 arm = None
             elif arm["age"] >= trigger_bars:
                 diagnostics["expired"] += 1
@@ -171,7 +175,8 @@ def _range_reversal(market, sid, timezone, range_start, range_minutes,
         event_id = f"{sid}:{day}:{side}:{stamp.isoformat()}"
         arm = dict(time=stamp, side=side, high=h, low=l, age=0,
                    atr=values[i-1, 4], atr_time=frame.index[i-1],
-                   event_id=event_id, attempt_key=f"{sid}:{day}:{side}" if consume_on_arm else f"{sid}:{day}")
+                   event_id=event_id, attempt_key=event_id if repeat_events else
+                   f"{sid}:{day}:{side}" if consume_on_arm else f"{sid}:{day}")
         if consume_on_arm:
             used_boundaries.add(boundary)
         diagnostics["armed"] += 1
@@ -187,9 +192,14 @@ def build_r13(market):
                            consume_on_arm=True, entries=2, fresh_crossing=False)
 
 
-def build_r19(market):
-    return _range_reversal(market, "R19", "Europe/London", 870, 30, 900, 915, 930,
-                           2, 30, consume_on_arm=False, entries=1, fresh_crossing=True)
+def build_r19(market, repeat_events=False):
+    result = _range_reversal(market, "R19", "Europe/London", 870, 30, 900,
+                            930 if repeat_events else 915, 945 if repeat_events else 930,
+                            2, 30, consume_on_arm=False, entries=1, fresh_crossing=True,
+                            repeat_events=repeat_events)
+    if repeat_events:
+        result['config']['parameters']['attempt_policy'] = 'Repeated distinct fresh-crossing events; rejected intent consumes only its event'
+    return result
 
 
 class R14Processor:

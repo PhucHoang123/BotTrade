@@ -1,0 +1,128 @@
+{
+  "experiment_id": "PORTFOLIO_2026_REGIME5_V1",
+  "status": "FROZEN_BEFORE_COMBINED_EXECUTION",
+  "registered_date": "2026-10-18",
+  "purpose": "Test the mechanics of routing five existing causal MGC setups through one position, one account path, and a tiered safeguard on the already-viewed 2026 construction sample.",
+  "evidence_status": {
+    "classification": "retrospective construction sample",
+    "warning": "The 2026 data and component strategies have already influenced prior research. This experiment can measure portfolio overlap, execution, and safeguard behavior, but cannot provide untouched validation or establish a live edge.",
+    "selection_policy": "Strategies were selected for distinct mechanisms and compatible execution semantics, not by ranking their 2026 profit. No result-dependent replacement is allowed after registration."
+  },
+  "instrument": {
+    "dataset": "GLBX.MDP3",
+    "symbol": "MGC.v.0",
+    "stype_in": "continuous",
+    "price_adjustment": "none",
+    "dollars_per_point_per_contract": 10.0,
+    "tick_points": 0.1
+  },
+  "evaluation_period": {
+    "start_inclusive": "2026-01-01T00:00:00Z",
+    "end_exclusive": "2026-10-14T00:00:00Z",
+    "warmup": "Earlier cached bars may warm causal indicators. No earlier position, cash, fee, drawdown, or safeguard state carries into the evaluation."
+  },
+  "components": [
+    {
+      "strategy_id": "S01",
+      "regime_id": "new_york_opening_expansion",
+      "source": "candidate_a.build_candidates",
+      "rule_reference": "Frozen S01 New York 08:30-08:45 opening-range breakout; next completed 5m crossing, midpoint stop, 2R target, 90-minute hold."
+    },
+    {
+      "strategy_id": "S04",
+      "regime_id": "hourly_trend_pullback",
+      "source": "candidate_a.build_candidates",
+      "rule_reference": "Frozen S04 completed-hour EMA50 direction/slope with 5m EMA20 pullback reclaim; three-bar structural stop, 2R target, 120-minute hold."
+    },
+    {
+      "strategy_id": "S08",
+      "regime_id": "volatility_compression_expansion",
+      "source": "candidate_b.build_s08",
+      "rule_reference": "Frozen S08 prior 15m BB20 width at or below its prior 100-width 20th percentile, expanding band breakout; one ATR14 stop, 2R target, 180-minute hold."
+    },
+    {
+      "strategy_id": "R13",
+      "regime_id": "failed_new_york_opening_breakout",
+      "source": "reversal_a.build_r13",
+      "rule_reference": "Frozen R13 08:30-08:45 opening-range breakout that returns inside within three completed 5m bars; arm-to-trigger extreme stop, target 1R inside the range, 45-minute hold."
+    },
+    {
+      "strategy_id": "R17",
+      "regime_id": "low_efficiency_range_edge",
+      "source": "reversal_b.build_r17",
+      "rule_reference": "Frozen baseline R17 prior-12-bar range of 2-5 ATR, efficiency no more than 0.25, separated edge touches and rejection; structural stop, 1R target before midpoint, 45-minute hold, one attempt per edge/session."
+    }
+  ],
+  "router": {
+    "regime_definition": "Each component's frozen setup is its regime gate; no additional fitted classifier is added.",
+    "position_limit": "One net MGC position across all strategies; no pyramiding or hedging.",
+    "shared_session_entry_cap": 3,
+    "chronology": "The earliest prospective fill is considered first. Later intents while exposed are logged as position-busy and never queued.",
+    "simultaneous_opposite_signals": "Reject every intent at that timestamp.",
+    "simultaneous_same_direction_signals": "Select the intent with the lowest planned one-contract loss at the observed prospective entry open using baseline 0.1-point slippage and $1 per side. Break an exact remaining tie by strategy_id ascending.",
+    "suppression_audit": true,
+    "entry_window": "07:00 inclusive through 11:00 exclusive America/New_York; every component has an equal or narrower frozen window."
+  },
+  "execution": {
+    "decision_timing": "Signals use completed source bars at their recorded availability time and fill only at the exact prospective minute open.",
+    "intrabar_order": "Conservative stop before target when both are touched in one minute.",
+    "commission_per_contract_per_side": 1.0,
+    "baseline_slippage_points_per_side": 0.1,
+    "stress_slippage_points_per_side": 0.3,
+    "session_cutoff": "16:45 America/New_York",
+    "gap_and_roll_policy": "No forward filling. Missing minute or contract change while exposed fails the raw run; qualified research uses the common retrospective completeness gate."
+  },
+  "research_runs": {
+    "individual_components": "Each component separately, fixed one contract, baseline and stress costs.",
+    "combined_portfolio": "All five routed through one shared position, fixed one contract, baseline and stress costs.",
+    "account_controls": [
+      "Existing conservative RiskPolicy at baseline costs",
+      "TieredPortfolioRiskPolicy at baseline and stress costs"
+    ]
+  },
+  "tiered_safeguard": {
+    "cushion_definition": "Current closed equity minus the active end-of-day trailing maximum-loss floor.",
+    "entry_budget": "Minimum of the active tier cap, equity fraction, remaining-cushion fraction, room above the $200 emergency buffer, remaining $100 session loss room, and whole-contract planned stop loss including round-trip commission and slippage.",
+    "tiers": [
+      {"name": "locked_growth_2", "condition": "floor locked at $25,100 and cushion at least $2,000", "equity_fraction": 0.005, "cushion_fraction": 0.10, "absolute_cap_dollars": 100.0},
+      {"name": "locked_growth_1", "condition": "floor locked at $25,100 and cushion at least $1,500", "equity_fraction": 0.005, "cushion_fraction": 0.10, "absolute_cap_dollars": 75.0},
+      {"name": "green", "condition": "cushion at least $800", "equity_fraction": 0.0025, "cushion_fraction": 0.05, "absolute_cap_dollars": 50.0},
+      {"name": "yellow", "condition": "cushion at least $600 and below $800", "equity_fraction": 0.0025, "cushion_fraction": 0.05, "absolute_cap_dollars": 30.0},
+      {"name": "orange", "condition": "cushion at least $400 and below $600", "equity_fraction": 0.0025, "cushion_fraction": 0.05, "absolute_cap_dollars": 20.0},
+      {"name": "red", "condition": "cushion below $400", "equity_fraction": 0.0, "cushion_fraction": 0.0, "absolute_cap_dollars": 0.0}
+    ],
+    "daily_loss_dollars": 100.0,
+    "emergency_buffer_dollars": 200.0,
+    "max_contracts": 5,
+    "hard_floor": "Existing engine breach rule remains active. Tiering cannot guarantee survival under gaps, slippage, data failure, or execution failure."
+  },
+  "coverage": {
+    "requirement": "Existing common suite gate: all 721 observed one-minute opens from 02:00 through 14:00 New York inclusive, one eligible contract and segment, no provider-flagged or ineligible execution minute.",
+    "bias": "The gate looks through the maximum possible exit window and is retrospective. It is applied identically to every component and portfolio run."
+  },
+  "predeclared_screen": {
+    "scope": "combined fixed-one-contract baseline plus tiered account",
+    "criteria": [
+      "Every qualified baseline and stress run completes without unfinished exposure or accounting mismatch",
+      "At least 40 combined baseline trades",
+      "Combined baseline net P/L greater than $0",
+      "Combined baseline profit factor at least 1.10",
+      "Combined baseline average net trade greater than $0",
+      "Combined baseline net P/L divided by maximum marked drawdown at least 1.0",
+      "Combined 0.3-point slippage stress net P/L greater than $0",
+      "At least three of five component baseline net P/L values greater than $0",
+      "Tiered baseline has no hard breach and finishes above $25,000",
+      "Reaching the $26,250 closed-equity research marker is reported separately and is not required to call the mechanics successful"
+    ],
+    "interpretation": "Passing retains this contaminated construction for prospective paper testing only. It does not validate profitability, estimate pass probability, or authorize live trading."
+  },
+  "required_reporting": [
+    "Coverage and exclusions",
+    "Component and combined trades, win rate, average win/loss/trade, profit factor, net P/L, costs, maximum marked drawdown and losing streak",
+    "Monthly results and strategy contribution",
+    "Router conflicts and position-busy suppression",
+    "Tier entries, skipped entries, quantities, protection events, floor, final equity, hard breach and $26,250 marker",
+    "Baseline versus stress execution",
+    "Open positions, incomplete runs, source hashes and append-only log records"
+  ]
+}

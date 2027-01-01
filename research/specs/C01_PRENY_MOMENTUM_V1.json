@@ -1,0 +1,125 @@
+{
+  "experiment_id": "C01_PRENY_MOMENTUM_V1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "registered_date": "2026-10-17",
+  "purpose": "First complete reproducible strategy research cycle",
+  "hypothesis": "A large directional move during the five completed hours immediately before the New York research window may persist for the next two hours because information and positioning from Europe can carry into early New York trading.",
+  "prior_research_boundary": {
+    "distinct_from": [
+      "S01/S02 opening-range breakout",
+      "S03 Donchian breakout",
+      "S04/S05 hourly-trend pullback or VWAP reclaim",
+      "S08 volatility squeeze breakout",
+      "R13-R20 rejection and reversal candidates"
+    ],
+    "historical_exposure": "Every cached date from 2021-10-14 through 2026-10-13 has influenced prior research. Development, validation, and final-year labels are retrospective chronological slices, not untouched out-of-sample evidence."
+  },
+  "instrument": {
+    "dataset": "GLBX.MDP3",
+    "symbol": "MGC.v.0",
+    "stype_in": "continuous",
+    "prices": "original unadjusted prices with instrument IDs",
+    "dollars_per_point_per_contract": 10.0,
+    "tick_size_points": 0.1
+  },
+  "data": {
+    "execution_timeframe": "native 1m",
+    "signal_timeframe": "native 1h",
+    "prepared_directory": "data/databento/MGC_mtf_20211014_20261014/prepared-20261014T235124255739Z",
+    "cache_start_inclusive": "2021-10-14T00:00:00Z",
+    "cache_end_exclusive": "2026-10-14T00:00:00Z",
+    "timezone": "America/New_York",
+    "eligibility": [
+      "Weekday civil date",
+      "Every native minute open from 02:00 through 09:01 New York is observed, eligible, and one unchanged instrument",
+      "Exactly five eligible contiguous native hourly bars [02:00,03:00) through [06:00,07:00) share one segment and instrument",
+      "The latest hourly ATR14 is finite and positive",
+      "Provider-flagged rows, mixed contracts, partial bars, unexplained gaps, and roll-spanning context are rejected"
+    ],
+    "missing_data_policy": "Never fill prices or move an order to a later missing timestamp. A gap or roll while exposed fails that run. Coverage qualification is retrospective and may bias results; identical dates are used for strategy and controls.",
+    "availability": "The fifth hourly bar is theoretically available at 07:00 New York. A one-minute decision latency is imposed; the prospective market fill is the 07:01 native minute open."
+  },
+  "strategy": {
+    "version": "pre-ny-5h-momentum-v1",
+    "decision_time": "07:00 America/New_York",
+    "fill_time": "07:01 America/New_York",
+    "lookback": "Exactly the five completed native hourly bars starting 02:00, 03:00, 04:00, 05:00, and 06:00 New York",
+    "move_definition": "Close of [06:00,07:00) minus open of [02:00,03:00)",
+    "volatility_reference": "Wilder ATR14 on the latest completed native hourly bar, with SMA seed and reset at invalid data or contract change",
+    "long_entry": "Move is greater than or equal to +1.0 ATR14",
+    "short_entry": "Move is less than or equal to -1.0 ATR14",
+    "otherwise": "No trade",
+    "entries_per_session": 1,
+    "simultaneous_positions": 1,
+    "stop": "1.0 frozen hourly ATR14 from the actual fill; long stop rounds down and short stop rounds up to the 0.1 tick",
+    "target": "1.0 times frozen initial price risk from the actual fill, rounded toward the entry using the existing engine convention",
+    "time_stop_minutes": 120,
+    "other_exits": "Existing 16:45 New York cutoff and explicit data failure rules; no trailing stop, breakeven move, partial exit, or discretionary exit",
+    "intrabar_order": "Existing conservative stop-first convention when stop and target are both reachable in one minute"
+  },
+  "costs": {
+    "commission_dollars_per_contract_per_side": 1.0,
+    "baseline_slippage_points_per_side": 0.1,
+    "stress_slippage_points_per_side": 0.3,
+    "target_touch": "Assumed fill at target with adverse modeled slippage; no queue or tick data"
+  },
+  "evaluations": {
+    "unrestricted_research": "Exactly one MGC contract, continuous historical curve, no account loss limits or resets",
+    "protected_account": {
+      "starting_cash": 25000.0,
+      "initial_loss_floor": 24000.0,
+      "loss_floor": "Trails highest completed-session cash minus $1,000 and caps at $25,100",
+      "equity_risk_fraction": 0.0025,
+      "remaining_allowance_fraction": 0.05,
+      "daily_net_loss_limit": 100.0,
+      "permanent_buffer_above_floor": 200.0,
+      "maximum_contracts": 20,
+      "modeled_target_cash": 26250.0,
+      "target_status": "Research marker only; not a verified LucidPro pass"
+    }
+  },
+  "periods": [
+    {
+      "name": "development",
+      "start_inclusive": "2021-10-14T00:00:00Z",
+      "end_exclusive": "2024-10-14T00:00:00Z"
+    },
+    {
+      "name": "reused_validation",
+      "start_inclusive": "2024-10-14T00:00:00Z",
+      "end_exclusive": "2025-10-14T00:00:00Z"
+    },
+    {
+      "name": "previously_viewed_final_year",
+      "start_inclusive": "2025-10-14T00:00:00Z",
+      "end_exclusive": "2026-10-14T00:00:00Z"
+    }
+  ],
+  "randomized_controls": {
+    "draws": 2000,
+    "master_seed": 20261017,
+    "exact_time_coin": "Use the strategy's exact qualifying dates and 07:01 entry time, but choose long or short independently with probability 0.5.",
+    "random_entry_coin": "Within each chronological-segment and calendar-month bucket, sample without replacement the same number of eligible 07:01 opportunities as the strategy traded, then choose long or short independently with probability 0.5.",
+    "matched_rules": "Same eligible dates, one-entry-per-session constraint, hourly ATR stop, 1R target, 120-minute hold, minute engine, commissions, slippage, and conservative fill ordering.",
+    "comparison": "Report medians, 2.5/97.5 percentiles, percentile rank, and empirical one-sided probability (1 + controls at least as good as observed)/(draws + 1).",
+    "limitations": "The controls treat eligible sessions as exchangeable within buckets, do not correct for the many earlier strategy searches, and do not represent path-dependent protected-account sizing."
+  },
+  "success_criteria": {
+    "primary_period": "reused_validation",
+    "minimum_completed_trades": 40,
+    "minimum_net_win_rate_percent": 52.0,
+    "minimum_profit_factor": 1.1,
+    "minimum_net_expectancy_dollars_per_trade": 0.0,
+    "minimum_net_profit_to_marked_drawdown": 1.0,
+    "stress_net_pnl_must_be_nonnegative": true,
+    "random_control_requirement": "Observed baseline net P/L must exceed the 95th percentile of both validation-period control distributions.",
+    "data_requirement": "No failed-data status or open position in the qualified baseline or stress runs.",
+    "interpretation": "Meeting this screen retains the hypothesis for future forward testing; it does not validate profitability or authorize automation."
+  },
+  "account_rules_not_verified": [
+    "Current LucidPro evaluation target and trailing-drawdown wording",
+    "Any LucidPro daily loss, consistency, minimum-day, payout, scaling, news, or inactivity rules",
+    "Exchange holiday and early-close schedule",
+    "Broker commissions, spread, latency, queue position, rejected orders, outages, and gap execution"
+  ]
+}
