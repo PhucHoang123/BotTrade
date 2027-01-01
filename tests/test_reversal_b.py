@@ -6,7 +6,7 @@ import pandas as pd
 
 from reversal_b import build_r15, build_r16, build_r17, build_r18, build_candidates
 from suite_engine import ExecutionData, run_candidate
-from test_candidate_b import bars
+from tests.test_candidate_b import bars
 
 
 def daily_bars(end="2024-10-31", count=21, abnormal=1):

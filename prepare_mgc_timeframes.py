@@ -288,7 +288,7 @@ def main():
         write_csv(pd.DataFrame(inventory),output/'inventory.csv')
         dump(output/'audit.json',dict(native=audits,cross_schema=cross,inventory=inventory,
             quality_scope='Provider flags dataset-level, not MGC-specific confirmation',
-            boundary_rules='See MTF_DATA_PLAN.md; New York DST-aware calendar session boundaries',
+            boundary_rules='See docs/MTF_DATA_PLAN.md; New York DST-aware calendar session boundaries',
             native_minute_reused=cache))
         print(pd.DataFrame(inventory)[['timeframe','rows','mixed_contract_bars','partial_periods','uncertain_coverage_bars']].to_string(index=False))
         print(f'Inventory and audit: {output}')

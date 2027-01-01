@@ -6,7 +6,7 @@ import pandas as pd
 
 from suite_period import select_period, slice_candidate, slice_coverage
 from suite_engine import ExecutionData, run_candidate
-from test_suite_engine import minute_frame, candidate
+from tests.test_suite_engine import minute_frame, candidate
 
 
 class SuitePeriodTests(unittest.TestCase):

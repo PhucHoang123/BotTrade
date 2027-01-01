@@ -7,8 +7,8 @@ import pandas as pd
 from candidate_b import build_s08
 from s08_variants import build_s08_target15, build_s08_body, build_variants
 from suite_engine import ExecutionData, run_candidate
-from test_s08_trend import squeeze
-from test_suite_causality import prepare
+from tests.test_s08_trend import squeeze
+from tests.test_suite_causality import prepare
 
 
 def body_market(side=1):

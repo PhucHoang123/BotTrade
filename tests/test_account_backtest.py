@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from unittest.mock import patch
 from report import build_report
 from account_backtest import run_account_backtest

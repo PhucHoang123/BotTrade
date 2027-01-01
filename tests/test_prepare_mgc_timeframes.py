@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 import pandas as pd
 from prepare_mgc_timeframes import native_bars, aggregate, enrich, validate
 

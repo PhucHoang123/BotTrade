@@ -2,7 +2,7 @@
 import unittest
 import pandas as pd
 from suite_engine import ExecutionData, run_candidate
-from test_suite_engine import minute_frame, candidate
+from tests.test_suite_engine import minute_frame, candidate
 
 
 class ReversalExecutionTests(unittest.TestCase):

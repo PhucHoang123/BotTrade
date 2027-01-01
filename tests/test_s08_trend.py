@@ -6,8 +6,8 @@ import pandas as pd
 
 from candidate_b import build_s08
 from s08_trend import build_s08_hourly
-from test_candidate_b import bars
-from test_suite_causality import prepare
+from tests.test_candidate_b import bars
+from tests.test_suite_causality import prepare
 
 
 def squeeze(side=1, clock="2024-10-30 11:15"):

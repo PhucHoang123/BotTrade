@@ -28,7 +28,7 @@ from run_portfolio_2026 import (
 from portfolio_risk import TieredPortfolioRiskPolicy
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def empty_signals(times=(), strategy_id="S01"):

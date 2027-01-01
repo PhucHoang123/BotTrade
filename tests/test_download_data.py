@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from unittest.mock import Mock
 from download_data import fetch, request_parameters
 

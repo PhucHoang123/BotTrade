@@ -6,11 +6,11 @@ from eval_accounts import (BankedProfitScalingRiskPolicy, EvaluationStressRiskPo
                            account_windows, account_candidate, shared_stream_factory, outcome)
 from position_risk import RiskPolicy, HigherStartRiskPolicy
 from suite_engine import ExecutionData, run_candidate
-from test_suite_engine import minute_frame, candidate
-from test_locked_floor_risk import profitable_fixture
-from test_reversal_a import shock_market, range_market
-from test_reversal_b import r17_market
-from test_candidate_b import bars
+from tests.test_suite_engine import minute_frame, candidate
+from tests.test_locked_floor_risk import profitable_fixture
+from tests.test_reversal_a import shock_market, range_market
+from tests.test_reversal_b import r17_market
+from tests.test_candidate_b import bars
 from reversal_a import build_r14, build_r19
 from reversal_b import build_r17
 

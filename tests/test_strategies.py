@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from strategies import create_strategy
 
 

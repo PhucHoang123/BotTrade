@@ -95,7 +95,7 @@ class ReversalEventTests(unittest.TestCase):
             build_r20(m,c)
 
     def test_actual_calendar_shutdown_exceptions_dst_and_completeness(self):
-        folder = Path(__file__).parent/'data'/'reference'
+        folder = Path(__file__).resolve().parent.parent/'data'/'reference'
         c = pd.read_csv(folder/"reversal_calendar.csv")
         meta = json.loads((folder/"reversal_calendar.json").read_text())
         self.assertEqual(hashlib.sha256((folder/"reversal_calendar.csv").read_bytes()).hexdigest(), meta["csv_sha256"])

@@ -3,8 +3,8 @@ import unittest
 
 from position_risk import RiskPolicy, HigherStartRiskPolicy
 from suite_engine import ExecutionData, run_candidate
-from test_suite_engine import minute_frame, candidate
-from test_locked_floor_risk import profitable_fixture
+from tests.test_suite_engine import minute_frame, candidate
+from tests.test_locked_floor_risk import profitable_fixture
 
 
 class HigherStartPolicyTests(unittest.TestCase):
